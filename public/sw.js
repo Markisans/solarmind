@@ -1,4 +1,4 @@
-const CACHE_NAME = "solarmind-shell-v7.7.2";
+const CACHE_NAME = "solarmind-shell-v7.7.3";
 const SHELL_ASSETS = [
   "/",
   "/index.html",

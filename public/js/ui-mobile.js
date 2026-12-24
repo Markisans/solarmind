@@ -440,9 +440,42 @@ function getMobileSettingsMenuItems() {
   ];
 }
 
-function renderMobileSettingsHub() {
+function ensureMobileSettingsHubNodes() {
+  var view = document.getElementById("viewSettings");
+  if (!view) return { hub: null, subHead: null };
+
+  var subHead = document.getElementById("mobileSettingsSubHeader");
+  if (!subHead) {
+    subHead = document.createElement("div");
+    subHead.id = "mobileSettingsSubHeader";
+    subHead.className = "mobile-settings-subhead";
+    subHead.style.display = "none";
+    subHead.innerHTML =
+      '<button type="button" class="btn btn-ghost mobile-sub-back-btn" onclick="closeMobileSettingsDetail()" aria-label="Kembali ke daftar pengaturan">'
+      + '<span id="mobileSubBackIcon" class="ico-slot"></span>'
+      + '<span data-i18n="settingsNav">Pengaturan</span>'
+      + '</button>'
+      + '<span id="mobileSettingsSubTitle" class="mobile-sub-title">Tampilan</span>';
+    view.insertBefore(subHead, view.firstChild);
+  }
+
   var hub = document.getElementById("mobileSettingsHub");
-  if (!hub) return;
+  if (!hub) {
+    var container = view.querySelector(".page-container");
+    if (container) {
+      hub = document.createElement("div");
+      hub.id = "mobileSettingsHub";
+      hub.className = "mobile-settings-hub";
+      container.insertBefore(hub, container.firstChild);
+    }
+  }
+  return { hub: hub, subHead: subHead };
+}
+
+function renderMobileSettingsHub() {
+  var nodes = ensureMobileSettingsHubNodes();
+  var hub = nodes.hub;
+  if (!hub) return false;
   var isEn = state.lang === "en";
   var chev = '<svg class="ico ico-sm msh-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
 
@@ -504,6 +537,7 @@ function renderMobileSettingsHub() {
     + '</div></div>';
 
   hub.innerHTML = html;
+  return true;
 }
 
 function openMobileSettingsSection(sectionId) {
@@ -511,15 +545,17 @@ function openMobileSettingsSection(sectionId) {
     switchSettingsTab(sectionId === "workspace" ? "appearance" : sectionId);
     return;
   }
+  var nodes = ensureMobileSettingsHubNodes();
   _mobileSettingsSection = sectionId || "appearance";
   var tabTarget = _mobileSettingsSection === "workspace" ? "appearance" : _mobileSettingsSection;
   switchSettingsTab(tabTarget);
 
+  if (nodes.hub) nodes.hub.style.display = "none";
   document.body.classList.remove("mobile-settings-hub");
   document.body.classList.add("mobile-settings-detail");
   document.body.setAttribute("data-mobile-settings-sec", _mobileSettingsSection);
 
-  var subHead = document.getElementById("mobileSettingsSubHeader");
+  var subHead = nodes.subHead || document.getElementById("mobileSettingsSubHeader");
   var subTitle = document.getElementById("mobileSettingsSubTitle");
   var backIco = document.getElementById("mobileSubBackIcon");
   if (backIco && typeof ICONS !== "undefined") backIco.innerHTML = ICONS.back;
@@ -550,10 +586,16 @@ function closeMobileSettingsDetail() {
   if (subHead) subHead.style.display = "none";
 
   if (window.innerWidth <= 820 && state.view === "settings") {
-    renderMobileSettingsHub();
-    document.body.classList.add("mobile-settings-hub");
-    var scrollEl = document.querySelector("#viewSettings .page-scroll");
-    if (scrollEl) scrollEl.scrollTop = 0;
+    var ok = renderMobileSettingsHub();
+    var hub = document.getElementById("mobileSettingsHub");
+    if (ok && hub && hub.children.length > 0) {
+      hub.style.display = "flex";
+      document.body.classList.add("mobile-settings-hub");
+      var scrollEl = document.querySelector("#viewSettings .page-scroll");
+      if (scrollEl) scrollEl.scrollTop = 0;
+    } else {
+      document.body.classList.remove("mobile-settings-hub");
+    }
   }
   triggerMobileHaptic("light");
 }
@@ -575,6 +617,8 @@ function resetMobileSettingsClasses() {
   _mobileSettingsSection = null;
   document.body.classList.remove("mobile-settings-hub", "mobile-settings-detail");
   document.body.removeAttribute("data-mobile-settings-sec");
+  var hub = document.getElementById("mobileSettingsHub");
+  if (hub) hub.style.display = "";
   var subHead = document.getElementById("mobileSettingsSubHeader");
   if (subHead) subHead.style.display = "none";
 }
