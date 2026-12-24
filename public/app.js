@@ -1198,6 +1198,22 @@ function formatCompactTokens(num) {
   return String(n);
 }
 
+function calcRemainingPct(rem, max) {
+  if (!(max > 0)) return 0;
+  if (rem <= 0) return 0;
+  if (rem >= max) return 100;
+  var raw = (rem / max) * 100;
+  if (raw > 99) {
+    var hi = Math.floor(raw * 10) / 10;
+    return hi >= 100 ? 99.9 : hi;
+  }
+  if (raw < 1) {
+    var lo = Math.ceil(raw * 10) / 10;
+    return lo <= 0 ? 0.1 : lo;
+  }
+  return Math.round(raw);
+}
+
 function renderUsageWidgetHtml() {
   var active = getActiveProvidersList();
   var tz = getClientTimezoneInfo();
@@ -1244,9 +1260,9 @@ function renderUsageWidgetHtml() {
     globalTokMax += Number(tokenLimits[p]) || (defaultPerKeyTok[p] || 500000);
   }
   var globalRem = Math.max(0, globalMax - globalUsed);
-  var globalPct = globalMax > 0 ? Math.min(100, Math.round((globalRem / globalMax) * 100)) : 100;
+  var globalPct = globalMax > 0 ? calcRemainingPct(globalRem, globalMax) : 100;
   var globalTokRem = Math.max(0, globalTokMax - globalTokUsed);
-  var globalTokPct = globalTokMax > 0 ? Math.min(100, Math.round((globalTokRem / globalTokMax) * 100)) : 100;
+  var globalTokPct = globalTokMax > 0 ? calcRemainingPct(globalTokRem, globalTokMax) : 100;
 
   var names = { groq: "Groq", openrouter: "OpenRouter", gemini: "Google AI Studio", nvidia: "NVIDIA NIM" };
   var tokLbl = t("usageTokenLabel");
@@ -1259,12 +1275,12 @@ function renderUsageWidgetHtml() {
     var u = Number(usage[k]) || 0;
     var lim = Number(limits[k]) || 100;
     var rem = Math.max(0, lim - u);
-    var pct = lim > 0 ? Math.min(100, Math.round((rem / lim) * 100)) : 100;
+    var pct = lim > 0 ? calcRemainingPct(rem, lim) : 100;
 
     var pTokUsed = Number(tokenUsage[k]) || 0;
     var pTokMax = Number(tokenLimits[k]) || ((defaultPerKeyTok[k] || 500000) * (Number(keyTotals[k]) || 1));
     var pTokRem = Math.max(0, pTokMax - pTokUsed);
-    var pTokPct = pTokMax > 0 ? Math.min(100, Math.round((pTokRem / pTokMax) * 100)) : 100;
+    var pTokPct = pTokMax > 0 ? calcRemainingPct(pTokRem, pTokMax) : 100;
 
     var pResetMs = Number(provResets[k]) || Number(state.usageData.resetAt) || (Date.now() + 3600000);
     var pClock = formatLocalResetClock(pResetMs);
@@ -1279,12 +1295,12 @@ function renderUsageWidgetHtml() {
         var kd = kArr[ki];
         var kLim = Number(kd.limit) || 100;
         var kRem = Math.max(0, Number(kd.remaining));
-        var kPct = kLim > 0 ? Math.min(100, Math.round((kRem / kLim) * 100)) : 100;
+        var kPct = kLim > 0 ? calcRemainingPct(kRem, kLim) : 100;
 
         var kTokMax = Number(kd.tokenLimit) || (defaultPerKeyTok[k] || 500000);
         var kTokUsed = Math.max(0, Number(kd.tokensUsed) || 0);
         var kTokRem = Math.max(0, typeof kd.tokensRemaining === "number" ? kd.tokensRemaining : (kTokMax - kTokUsed));
-        var kTokPct = kTokMax > 0 ? Math.min(100, Math.round((kTokRem / kTokMax) * 100)) : 100;
+        var kTokPct = kTokMax > 0 ? calcRemainingPct(kTokRem, kTokMax) : 100;
 
         var kResetMs = Number(kd.resetAt) || pResetMs;
         var kClock = formatLocalResetClock(kResetMs);
@@ -1493,7 +1509,7 @@ function renderCompactUsageBarHtml() {
     max += Number(limits[provs[i]]) || 0;
   }
   var rem = Math.max(0, max - used);
-  var pct = max > 0 ? Math.min(100, Math.round((rem / max) * 100)) : 0;
+  var pct = max > 0 ? calcRemainingPct(rem, max) : 0;
   return '<button type="button" class="usage-compact-bar" onclick="toggleUsageDrawer(event)">'
     + '<span class="usage-ring-slot">' + buildHoloUsageRingSvg(pct) + '</span>'
     + '<span>' + escapeHtml(t("usageGlobalTitle")) + '</span>'
