@@ -1,0 +1,9 @@
+﻿README.md
+public/icon.svg
+public/manifest.json
+node_modules/
+.git/
+.wrangler/
+dist/
+*.log
+*.zip

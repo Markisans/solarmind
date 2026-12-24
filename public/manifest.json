@@ -1,0 +1,33 @@
+{
+  "name": "SolarMind Council — Multi-AI Workspace",
+  "short_name": "SolarMind",
+  "description": "Workspace Multi-AI Terpadu v7.7 — Arsitektur UI Desktop & Mobile Terpisah, Multi-User Terisolasi, Liquid Glass/OLED/Nordic, Passkey Android, Token Analytics & Offline PWA.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1016",
+  "theme_color": "#0d1016",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Percakapan Baru",
+      "short_name": "Chat Baru",
+      "url": "/?new=1",
+      "icons": [
+        {
+          "src": "/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ]
+}

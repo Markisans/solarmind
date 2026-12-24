@@ -1,0 +1,13 @@
+{
+  "name": "solarmind-council",
+  "version": "7.7.2",
+  "private": true,
+  "description": "SolarMind Council v7.7 \u2014 Isolated Desktop & Mobile UI Architecture (css/base+desktop+mobile & js/ui-desktop+ui-mobile), Multi-User Auth, Liquid Glass/OLED/Nordic & Offline PWA",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

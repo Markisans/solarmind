@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>SolarMind Council — Multi-AI Unified Workspace</title>
+  <meta name="theme-color" id="metaThemeColor" content="#0d1016" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <!-- Optional progressive enhancement for LaTeX Math & Mermaid Diagrams -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" crossorigin="anonymous"></script>
+  <!-- Optional client-side PDF & DOCX extractors -->
+  <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" crossorigin="anonymous"></script>
+    <script>
+    (function(){
+      try {
+        var saved = localStorage.getItem("sm2_theme");
+        var sys = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        var th = (saved === "dark" || saved === "light") ? saved : sys;
+        document.documentElement.setAttribute("data-theme", th);
+        var surf = localStorage.getItem("sm75_surface") || "solid";
+        if (["solid", "glass", "oled", "nordic"].indexOf(surf) === -1) surf = "solid";
+        document.documentElement.setAttribute("data-surface", surf);
+        var gMesh = localStorage.getItem("sm75_glass_mesh") !== "0";
+        document.documentElement.setAttribute("data-glass-mesh", gMesh ? "1" : "0");
+        var gRed = localStorage.getItem("sm75_reduce_trans") === "1";
+        document.documentElement.setAttribute("data-reduce-trans", gRed ? "1" : "0");
+        var gBlur = Number(localStorage.getItem("sm75_glass_blur"));
+        if (!Number.isFinite(gBlur) || gBlur < 6 || gBlur > 24) gBlur = 16;
+        document.documentElement.style.setProperty("--glass-blur", gBlur + "px");
+        var mt = document.getElementById("metaThemeColor");
+        var mtColor = th === "dark" ? (surf === "oled" ? "#000000" : (surf === "nordic" ? "#181715" : "#0d1016")) : (surf === "nordic" ? "#f6f4ee" : "#ffffff");
+        if (mt) mt.setAttribute("content", mtColor);
+        var lang = localStorage.getItem("sm2_lang") || "id";
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      } catch(_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/base.css?v=7.7.2" />
+  <link rel="stylesheet" href="/css/desktop.css?v=7.7.2" media="(min-width: 821px)" />
+  <link rel="stylesheet" href="/css/mobile.css?v=7.7.2" media="(max-width: 820px)" />
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <div id="backdrop" class="backdrop" onclick="toggleSidebar(false)"></div>
+    <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeAllMenus()"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <div class="brand" onclick="navigateTo('chat')">
+            <span id="sidebarLogoSlot" class="brand-logo" aria-hidden="true"></span>
+            <span class="brand-name">SolarMind</span>
+          </div>
+          <button class="btn btn-ghost btn-icon" onclick="toggleSidebar()" aria-label="Tutup sidebar" title="Tutup sidebar" id="closeSidebarBtn"></button>
+        </div>
+
+        <button class="btn btn-primary btn-new-chat" onclick="createNewChat()">
+          <span id="newChatIcon" class="ico-slot"></span>
+          <span data-i18n="newChat">Percakapan Baru</span>
+        </button>
+
+        <div class="search-wrap">
+          <span id="searchIconSlot" class="search-ico" aria-hidden="true"></span>
+          <input id="historySearch" class="search-input" type="search" oninput="onSidebarSearchInput()" placeholder="Cari percakapan..." />
+          <button type="button" class="kbd-hint-btn" onclick="openCmdPalette()" title="Command Palette & Cari Isi Chat (Ctrl+K)">Ctrl+K</button>
+        </div>
+      </div>
+
+      <!-- Project Folder / Tag Filter Bar -->
+      <div id="folderBar" class="folder-bar" aria-label="Filter folder"></div>
+
+      <div id="historyList" class="history-list" onscroll="closeHistoryItemMenuOnly();hideChatHoverTooltip()"></div>
+
+      <div class="sidebar-footer">
+        <button type="button" id="sidebarAccountChip" class="sidebar-account-chip" style="display:none" onclick="navigateTo('settings','account')" title="Kelola Akun">
+          <span id="sidebarAccountAvatar" class="sidebar-acct-avatar">U</span>
+          <span class="sidebar-acct-text">
+            <strong id="sidebarAccountName">User</strong>
+            <small id="sidebarAccountEmail"></small>
+          </span>
+          <span id="sidebarAccountRole" class="sidebar-acct-badge" style="display:none">Admin</span>
+        </button>
+        <button id="installPwaBtn" class="btn btn-secondary-soft nav-btn-full" style="display:none" onclick="installPwaApp()">
+          <span id="installPwaIcon" class="ico-slot"></span>
+          <span data-i18n="installPwa">Pasang Aplikasi (PWA)</span>
+        </button>
+
+        <!-- Clean Single-Row Sidebar Controls: Settings Gear + API + DB + Memory + Language + Theme -->
+        <div class="sidebar-nav-row sidebar-icon-dock">
+          <div class="conn-icons">
+            <button id="navSettingsBtn" class="status-icon-btn" onclick="navigateTo('settings')" aria-label="Pengaturan" title="Pengaturan">
+              <span id="navSettingsIcon" class="ico-slot"></span>
+            </button>
+            <button id="apiIconStatus" class="status-icon-btn warn" onclick="showConnToast('api')" aria-label="Status API AI" title="Status API AI">
+              <span id="apiIconSvg" class="ico-slot"></span>
+              <span class="status-dot"></span>
+            </button>
+            <button id="dbIconStatus" class="status-icon-btn warn" onclick="syncFromCloudNow(true)" aria-label="Sinkronisasi Database" title="Klik untuk sinkronisasi cloud D1 sekarang">
+              <span id="dbIconSvg" class="ico-slot"></span>
+              <span class="status-dot"></span>
+            </button>
+            <button id="userMemQuickBtn" class="status-icon-btn" onclick="openUserMemorySection()" aria-label="Memori Tentang Saya" title="Memori Pribadi (Lintas Semua Model AI)">
+              <span id="userMemQuickSvg" class="ico-slot"></span>
+            </button>
+          </div>
+          <div class="footer-right-controls">
+            <div class="lang-picker-wrap">
+              <button type="button" id="langTriggerBtn" class="btn btn-ghost lang-trigger-btn" onclick="toggleLangMenu(event)" aria-haspopup="listbox" aria-expanded="false" title="Bahasa Aplikasi">
+                <span id="langTriggerIcon" class="ico-slot"></span>
+                <span id="langTriggerCode">ID</span>
+              </button>
+              <div id="langDropdown" class="dropdown-menu lang-menu mobile-sheet" role="listbox" onclick="event.stopPropagation()"></div>
+            </div>
+            <button id="themeBtn" class="status-icon-btn" onclick="toggleTheme()" aria-label="Ubah tema gelap/terang"></button>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div id="sidebarResizer" class="sidebar-resizer" title="Geser untuk ubah lebar sidebar"></div>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn btn-ghost btn-icon sidebar-opener-btn" onclick="toggleSidebar()" aria-label="Buka sidebar" title="Buka sidebar" id="menuToggleBtn"></button>
+          <div id="mobileTopModeWrap" class="mobile-top-mode-wrap">
+            <button id="mobileModeTriggerBtn" type="button" class="mode-trigger mobile-top-mode-btn" onclick="toggleModeMenu(event)" aria-haspopup="listbox" aria-expanded="false">
+              <span id="mobileModeTriggerIcon" class="ico-slot"></span>
+              <span id="mobileModeTriggerLabel" class="mode-trigger-label">Council</span>
+              <span id="mobileModeChevronIcon" class="ico-slot"></span>
+            </button>
+          </div>
+          <div class="topbar-title" id="topbarTitleWrap">
+            <span id="topbarTitleText">SolarMind</span>
+          </div>
+          <button id="topRenameBtn" class="btn btn-ghost btn-icon-sm" style="display:none" onclick="openRenameCurrentChat()" aria-label="Ubah nama chat" title="Ubah nama percakapan"></button>
+          <button id="topFolderBtn" class="btn btn-ghost btn-folder-pill" style="display:none" onclick="openFolderModalCurrent()" title="Atur folder / tag proyek"></button>
+          <button id="topMemoryBtn" class="btn btn-ghost btn-memory-pill" style="display:none" onclick="openMemoryModal()" title="Memori Konteks Jangka Panjang Aktif"></button>
+        </div>
+
+        <div class="topbar-right">
+          <button id="topCmdBtn" class="btn btn-ghost btn-icon-sm" onclick="openCmdPalette()" aria-label="Cari & Perintah Cepat" title="Command Palette & Pencarian (Ctrl+K)"></button>
+          <button id="topUsageBtn" class="btn btn-ghost btn-usage-pill" onclick="toggleUsageDrawer(event)" title="Kuota Penggunaan Harian">
+            <span id="topUsageRing" class="usage-ring-slot" aria-hidden="true"></span>
+            <span id="topUsageLabel" class="usage-pill-text">0/0</span>
+            <span id="topUsagePct" class="usage-pill-pct">100%</span>
+          </button>
+          <button id="topBackChatBtn" class="btn btn-ghost" style="display:none" onclick="navigateTo('chat')">
+            <span id="topBackIcon" class="ico-slot"></span>
+            <span class="back-chat-label" data-i18n="backToChat">Kembali</span>
+          </button>
+          <button id="topNewChatBtn" class="btn btn-ghost btn-icon" onclick="createNewChat()" aria-label="Percakapan Baru" title="Percakapan Baru"></button>
+          <button id="topMoreBtn" class="btn btn-ghost btn-icon-sm mobile-only-btn" onclick="toggleTopMoreMenu(event)" aria-label="Opsi Chat" title="Folder, Memori &amp; Ekspor"></button>
+          <button id="topSettingsBtn" class="btn btn-ghost btn-icon" onclick="navigateTo('settings')" aria-label="Pengaturan" title="Pengaturan"></button>
+        </div>
+      </header>
+      <div id="offlineBanner" class="offline-banner" style="display:none" role="status">
+        <span class="offline-dot" aria-hidden="true"></span>
+        <span data-i18n="offlineBannerMsg">Mode Offline — Membaca Cache Lokal &amp; TTS Offline Aktif</span>
+      </div>
+
+      <!-- MOBILE TOPBAR OVERFLOW MENU (Folder, Memory, Export) -->
+      <div id="topMoreMenu" class="dropdown-menu mobile-sheet" role="menu" onclick="event.stopPropagation()"></div>
+
+      <!-- SIDEBAR HISTORY ITEM ACTION MENU (Desktop Gemini Popover / Mobile Bottom Sheet) -->
+      <div id="historyItemMenu" class="dropdown-menu history-item-menu adaptive-popover" role="menu" onclick="event.stopPropagation()"></div>
+
+      <!-- COLLAPSIBLE USAGE POPOVER (Desktop Popover / Mobile Bottom Sheet) -->
+      <div id="usagePopover" class="usage-popover mobile-sheet" onclick="event.stopPropagation()">
+        <div id="usagePopoverBody"></div>
+      </div>
+
+      <!-- VIEW 1: CHAT WORKSPACE + SPLIT-SCREEN LIVE PREVIEW -->
+      <section id="viewChat" class="view-pane active">
+        <div id="chatSplitShell" class="workspace-split">
+          <!-- Left / Main Chat Column -->
+          <div class="chat-column">
+            <!-- Drag & Drop Overlay -->
+            <div id="dropOverlay" class="drop-overlay" aria-hidden="true">
+              <div class="drop-overlay-card">
+                <span id="dropOverlayIcon" class="ico-slot"></span>
+                <strong data-i18n="dropTitle">Lepaskan file di sini</strong>
+                <span data-i18n="dropSub">Mendukung gambar (PNG/JPG/WebP), PDF, DOCX, serta file teks &amp; kode</span>
+              </div>
+            </div>
+
+            <main id="chatScroll" class="chat-scroll">
+              <div id="chatThread" class="chat-thread"></div>
+            </main>
+
+            <!-- Compact Fixed-Height Quick Jump Pill + Prompt Outline Popover -->
+            <nav id="turnRail" class="turn-rail" aria-label="Navigasi giliran chat" onclick="event.stopPropagation()"></nav>
+            <div id="turnJumpMenu" class="dropdown-menu turn-jump-menu mobile-sheet" role="menu" onclick="event.stopPropagation()"></div>
+
+            <!-- Smart Floating Scroll-to-Bottom Button -->
+            <button id="scrollBottomBtn" class="scroll-bottom-btn" onclick="scrollToBottom(true)" aria-label="Gulir ke bawah" title="Gulir ke bawah"></button>
+
+            <footer class="composer-wrap">
+              <div class="composer-inner">
+                <!-- Slash Command Template Menu -->
+                <div id="slashMenu" class="dropdown-menu slash-menu mobile-sheet" role="listbox" onclick="event.stopPropagation()"></div>
+
+                <!-- Fast Mode Rate-Limit Alert Banner (Reset Info + Best-to-Worst Model Switcher) -->
+                <div id="fastLimitBanner" class="limit-alert-banner" style="display:none" onclick="event.stopPropagation()"></div>
+
+                <div id="composerBox" class="composer-box">
+                  <!-- Attached Code/Text Files & Long-Paste Chips -->
+                  <div id="attachStrip" class="attach-strip" style="display:none"></div>
+
+                  <div class="composer-input-wrap">
+                    <textarea
+                      id="promptInput"
+                      rows="1"
+                      placeholder="Tulis prompt atau ketik / untuk template..."
+                      oninput="onPromptInput(this)"
+                      onkeydown="handleComposerKey(event)"
+                      onpaste="handleComposerPaste(event)"
+                    ></textarea>
+                    <button type="button" id="expandInputBtn" class="composer-expand-btn" onclick="toggleExpandComposer()" aria-label="Perbesar / perkecil kolom input" title="Perbesar / perkecil kolom input"></button>
+                  </div>
+
+                  <!-- Compact Status Pill Strip (Auto-Input + Token Estimator + Clear All X) -->
+                  <div id="composerStatusStrip" class="composer-status-strip" style="display:none">
+                    <span id="inputAutoBadge" class="input-auto-pill" style="display:none" title="Deteksi input otomatis memilih model yang paling mampu menangani input ini"></span>
+                    <div class="composer-status-right">
+                      <span id="tokenMeter" class="token-pill" style="display:none" title="Estimasi token input + lampiran">~0 tok</span>
+                      <button type="button" id="clearComposerBtn" class="clear-input-x-btn" style="display:none" onclick="openClearInputConfirm()" aria-label="Hapus semua input" title="Hapus semua teks & lampiran"></button>
+                    </div>
+                  </div>
+
+                  <div id="modeDropdown" class="dropdown-menu mode-menu mobile-top-sheet" role="listbox" onclick="event.stopPropagation()"></div>
+
+                  <div class="composer-bar">
+                    <div class="composer-bar-left">
+                      <div class="mode-dropdown-wrap desktop-mode-wrap">
+                        <button id="modeTriggerBtn" class="mode-trigger" onclick="toggleModeMenu(event)" aria-haspopup="listbox" aria-expanded="false">
+                          <span id="modeTriggerIcon" class="ico-slot"></span>
+                          <span id="modeTriggerLabel" class="mode-trigger-label">Council</span>
+                          <span id="modeChevronIcon" class="ico-slot"></span>
+                        </button>
+                      </div>
+
+                      <!-- Fast Mode (1 AI) Manual Model Picker -->
+                      <div id="fastModelPickerWrap" class="mode-dropdown-wrap fast-model-wrap" style="display:none">
+                        <button id="fastModelTriggerBtn" type="button" class="mode-trigger fast-model-trigger" onclick="toggleFastModelMenu(event)" aria-haspopup="listbox" aria-expanded="false" title="Pilih model AI untuk Mode Cepat">
+                          <span id="fastModelDot" class="usage-dot ok"></span>
+                          <span id="fastModelLabel" class="mode-trigger-label">Auto</span>
+                          <span id="fastModelChev" class="ico-slot"></span>
+                        </button>
+                        <div id="fastModelDropdown" class="dropdown-menu fast-model-menu mobile-sheet" role="listbox" onclick="event.stopPropagation()"></div>
+                      </div>
+
+                      <!-- Mobile Compact Tools Sheet Trigger (+) -->
+                      <button type="button" class="btn btn-ghost btn-icon-sm composer-tool-btn mobile-tools-btn" onclick="toggleMobileToolsSheet(event)" aria-label="Alat Lampiran &amp; Pencarian" title="Lampiran, Web Search &amp; Template" id="mobileToolsBtn"></button>
+                      <div id="mobileToolsMenu" class="dropdown-menu mobile-sheet" role="menu"></div>
+
+                      <!-- Attach File Button -->
+                      <button type="button" class="btn btn-ghost btn-icon-sm composer-tool-btn desktop-tool-btn" onclick="document.getElementById('attachFileInput').click()" aria-label="Lampirkan gambar, PDF, DOCX, atau file kode" title="Lampirkan Gambar / PDF / DOCX / Kode (atau paste/drag & drop)" id="attachBtn"></button>
+                      <input id="attachFileInput" type="file" multiple accept="image/*,audio/*,video/*,.zip,.pdf,.docx,.pptx,.xlsx,.xls,.csv,.txt,.md,.js,.jsx,.ts,.tsx,.py,.html,.htm,.css,.json,.sql,.php,.dart,.java,.c,.cpp,.h,.xml,.yaml,.yml,.sh,.bat,.env,.log" style="display:none" onchange="handleAttachFiles(event)" />
+                      <!-- Automatic Web Search Grounding Toggle -->
+                      <button type="button" class="btn btn-ghost btn-icon-sm composer-tool-btn web-search-btn desktop-tool-btn" onclick="toggleWebSearch()" aria-label="Pencarian Web Otomatis" title="Pencarian Web Otomatis (Web Search Grounding)" id="webSearchBtn"></button>
+                      <!-- Read Webpage URL Toggle (@url) -->
+                      <button type="button" class="btn btn-ghost btn-icon-sm composer-tool-btn url-toggle-btn desktop-tool-btn" onclick="toggleUrlReader()" aria-label="Baca tautan web otomatis" title="Baca Link Web otomatis (@url atau tempel link)" id="urlToggleBtn"></button>
+
+                      <!-- Quick Slash Templates Trigger -->
+                      <button type="button" class="btn btn-ghost btn-icon-sm composer-tool-btn desktop-tool-btn" onclick="toggleSlashMenuBtn(event)" aria-label="Pustaka Prompt Template" title="Pustaka Prompt (ketik /)" id="slashBtn"></button>
+
+                      <!-- Voice-to-Text Microphone Button -->
+                      <button type="button" class="btn btn-ghost btn-icon-sm composer-tool-btn mic-btn" onclick="toggleVoiceInput()" aria-label="Input suara" title="Dikte suara (Voice-to-Text)" id="micBtn"></button>
+                    </div>
+
+                    <div class="composer-bar-right">
+                      <button id="stopBtn" class="btn btn-danger send-btn-round" style="display:none" onclick="stopGeneration()" aria-label="Hentikan" title="Hentikan"></button>
+                      <button id="sendBtn" class="btn btn-primary send-btn-round" onclick="sendPrompt()" aria-label="Kirim" title="Kirim"></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="composer-foot">
+                  <span id="composerMeta">Auto-Fallback &bull; Drag &amp; Drop file &bull; Ctrl+K Command Palette</span>
+                  <span data-i18n="shortcutHint">Enter kirim &bull; Shift+Enter baris baru</span>
+                </div>
+              </div>
+            </footer>
+          </div>
+
+          <!-- Resizable Split Divider (Desktop Only) -->
+          <div id="splitResizer" class="split-resizer" title="Geser untuk ubah lebar preview"></div>
+
+          <!-- Right Split-Screen Live Web Preview Pane (Canvas/Artifacts Style) -->
+          <aside id="previewPane" class="preview-pane" aria-label="Live Web Preview">
+            <div class="preview-head">
+              <div class="preview-head-top">
+                <button type="button" id="prevBackChatBtn" class="btn btn-secondary-soft prev-back-btn" onclick="closePreviewPane()" aria-label="Kembali ke Chat">
+                  <span id="prevBackIcon" class="ico-slot"></span>
+                  <span data-i18n="backToChatRoom">Kembali ke Chat</span>
+                </button>
+                <div class="preview-title-wrap">
+                  <span id="previewHeadIcon" class="ico-slot" style="color:var(--accent)"></span>
+                  <strong id="previewTitle">Live Web Preview</strong>
+                </div>
+                <button class="btn btn-ghost btn-icon-sm prev-close-top" onclick="closePreviewPane()" title="Tutup preview" id="prevCloseBtn"></button>
+              </div>
+              <div class="preview-controls">
+                <div class="segmented">
+                  <button id="prevTabViewBtn" class="active" onclick="setPreviewTab('preview')">Preview</button>
+                  <button id="prevTabEditBtn" onclick="setPreviewTab('editor')">Editor</button>
+                </div>
+                <div class="segmented desktop-only-seg" id="prevViewportSeg">
+                  <button id="prevDesktopBtn" class="active" onclick="setPreviewViewport('desktop')">Desktop</button>
+                  <button id="prevMobileBtn" onclick="setPreviewViewport('mobile')">Mobile</button>
+                </div>
+                <button class="btn btn-primary pcon-fix-btn" id="prevRunEditBtn" style="display:none" onclick="runPreviewEditorCode()" title="Jalankan kode (Ctrl+Enter)">Run</button>
+                <button class="btn btn-ghost btn-icon-sm desktop-only-btn" onclick="togglePreviewFullscreen()" title="Layar penuh / Split" id="prevExpandBtn"></button>
+                <button class="btn btn-ghost prev-auto-btn" onclick="togglePreviewAutoUpdate()" title="Auto-Update Preview saat AI merevisi kode web" id="prevAutoUpdateBtn">Auto</button>
+                <button class="btn btn-ghost btn-icon-sm" onclick="reloadPreviewFrame()" title="Muat ulang" id="prevReloadBtn"></button>
+                <button class="btn btn-ghost btn-icon-sm" onclick="downloadPreviewHtml()" title="Unduh .html (1 file)" id="prevDownloadBtn"></button>
+                <button class="btn btn-ghost btn-icon-sm" onclick="openPreviewInNewTab()" title="Buka di Tab Baru (Blob URL)" id="prevNewTabBtn"></button>
+                <button class="btn btn-ghost btn-icon-sm" onclick="downloadPreviewZip()" title="Unduh Proyek Multi-File (.zip)" id="prevDownloadZipBtn"></button>
+              </div>
+            </div>
+            <div id="previewStage" class="preview-stage">
+              <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox"></iframe>
+            </div>
+            <!-- Multi-File Live Code Editor Pane inside Preview -->
+            <div id="previewEditorStage" class="preview-editor-stage" style="display:none">
+              <div class="pedit-bar">
+                <div id="previewFileTabs" class="pedit-file-tabs"></div>
+                <div class="pedit-bar-right">
+                  <span id="peditMeta">0 baris &bull; Ctrl+Enter Run</span>
+                  <button type="button" class="btn btn-primary pcon-fix-btn" onclick="runPreviewEditorCode()">Run &amp; Preview</button>
+                </div>
+              </div>
+              <textarea id="previewCodeEditor" class="preview-code-editor" spellcheck="false" onkeydown="handlePreviewEditorKey(event)" oninput="onPreviewEditorInput()"></textarea>
+            </div>
+            <!-- Live Preview Console + Fix with AI -->
+            <div id="previewConsole" class="preview-console collapsed">
+              <div class="pcon-head" onclick="togglePreviewConsole()">
+                <div class="pcon-head-left">
+                  <span id="pconIcon" class="ico-slot"></span>
+                  <span>Console</span>
+                  <span id="pconLogCount" class="pcon-badge">0</span>
+                  <span id="pconErrCount" class="pcon-badge err" style="display:none">0 err</span>
+                </div>
+                <div class="pcon-head-right" onclick="event.stopPropagation()">
+                  <button type="button" id="pconFixBtn" class="btn btn-primary pcon-fix-btn" style="display:none" onclick="fixPreviewErrorsWithAi()">
+                    <span id="pconFixIcon" class="ico-slot"></span>
+                    <span data-i18n="fixWithAi">Fix with AI</span>
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-icon-sm" onclick="clearPreviewConsole()" title="Bersihkan konsol" id="pconClearBtn"></button>
+                  <button type="button" class="btn btn-ghost btn-icon-sm" onclick="togglePreviewConsole()" title="Buka/tutup konsol" id="pconToggleBtn"></button>
+                </div>
+              </div>
+              <div id="previewConsoleLogs" class="pcon-logs"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DEDICATED TABBED SETTINGS PAGE (4 CLEAN CATEGORIES) -->
+      <section id="viewSettings" class="view-pane">
+        <div class="page-scroll">
+          <div class="page-container">
+            <div class="page-hero">
+              <div>
+                <h1 data-i18n="settingsTitle">Pengaturan Workspace</h1>
+                <p data-i18n="settingsSub">Tersinkron otomatis lintas perangkat via Cloudflare D1.</p>
+              </div>
+              <button class="btn btn-secondary-soft" onclick="navigateTo('guide')">
+                <span id="settingsGuideBtnIcon" class="ico-slot"></span>
+                <span data-i18n="guideNav">Panduan Setup API Key</span>
+              </button>
+            </div>
+
+            <!-- 6 Clean Settings Category Tabs -->
+            <div class="settings-tabs-bar" id="settingsTabs" role="tablist">
+              <button type="button" class="stab-btn active" data-stab="appearance" onclick="switchSettingsTab('appearance')" title="Tampilan" aria-label="Tampilan">
+                <span id="stabIconAppearance" class="ico-slot"></span>
+                <span data-i18n="tabAppearance">Tampilan</span>
+              </button>
+              <button type="button" class="stab-btn" data-stab="ai" onclick="switchSettingsTab('ai')" title="Otak &amp; Preset AI" aria-label="Otak &amp; Preset AI">
+                <span id="stabIconAi" class="ico-slot"></span>
+                <span data-i18n="tabAi">Otak & Preset AI</span>
+              </button>
+              <button type="button" class="stab-btn" data-stab="security" onclick="switchSettingsTab('security')" title="Koneksi" aria-label="Koneksi">
+                <span id="stabIconSecurity" class="ico-slot"></span>
+                <span data-i18n="tabSecurity">Koneksi</span>
+              </button>
+              <button type="button" class="stab-btn" data-stab="account" onclick="switchSettingsTab('account')" title="Akun" aria-label="Akun">
+                <span id="stabIconAccount" class="ico-slot"></span>
+                <span data-i18n="tabAccount">Akun</span>
+              </button>
+              <button type="button" class="stab-btn" data-stab="data" onclick="switchSettingsTab('data')" title="Data" aria-label="Data">
+                <span id="stabIconData" class="ico-slot"></span>
+                <span data-i18n="tabData">Data</span>
+              </button>
+              <button type="button" class="stab-btn" data-stab="usage" onclick="switchSettingsTab('usage')" title="Batas Penggunaan" aria-label="Batas Penggunaan">
+                <span id="stabIconUsage" class="ico-slot"></span>
+                <span data-i18n="tabUsage">Batas Penggunaan</span>
+              </button>
+            </div>
+
+            <!-- TAB 1: TAMPILAN -->
+            <div class="settings-tab-panel active" id="stab-appearance">
+              <div class="settings-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardPaletteIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="themeSectionTitle">Warna Tema & Tampilan</h2>
+                      <p class="card-sub" data-i18n="themeSectionSub">Pilih template warna atau racik warna Primary & Secondary dengan RGB selector.</p>
+                    </div>
+                  </div>
+                  <div class="segmented">
+                    <button id="setLightBtn" onclick="setThemeMode('light')" data-i18n="lightMode">Terang</button>
+                    <button id="setDarkBtn" onclick="setThemeMode('dark')" data-i18n="darkMode">Gelap</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label data-i18n="surfaceStyleLabel">Gaya Permukaan Tema</label>
+                  <div id="surfaceStyleGrid" class="surface-style-grid"></div>
+                </div>
+
+                <!-- Liquid Glass Fine-Tuning Controls (Shown when Liquid Glass is active) -->
+                <div id="glassControlsBox" class="glass-controls-box" style="display:none">
+                  <div class="field">
+                    <div class="field-label-row">
+                      <label for="optGlassBlur" data-i18n="glassBlurLabel">Intensitas Blur Kaca</label>
+                      <span id="glassBlurBadge" class="hex-chip">16px</span>
+                    </div>
+                    <input id="optGlassBlur" type="range" min="6" max="24" step="2" value="16" oninput="onGlassBlurChange(this.value)" />
+                  </div>
+                  <div class="glass-toggles-row">
+                    <label class="toggle-switch-label">
+                      <input type="checkbox" id="optGlassMesh" checked onchange="onGlassMeshChange(this.checked)" />
+                      <span class="toggle-slider"></span>
+                      <span class="toggle-text" data-i18n="glassMeshLabel">Latar Mesh Ambient</span>
+                    </label>
+                    <label class="toggle-switch-label">
+                      <input type="checkbox" id="optReduceTrans" onchange="onReduceTransChange(this.checked)" />
+                      <span class="toggle-slider"></span>
+                      <span class="toggle-text" data-i18n="reduceTransLabel">Kurangi Transparansi (Hemat Performa)</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label data-i18n="presetColorsLabel">Template Warna</label>
+                  <div id="paletteGrid" class="palette-grid"></div>
+                </div>
+
+                <div class="rgb-grid">
+                  <div class="rgb-card">
+                    <div class="rgb-head">
+                      <div class="rgb-head-left">
+                        <input type="color" id="primaryPicker" class="color-native" oninput="onColorPicker('primary', this.value)" />
+                        <span data-i18n="primaryColor">Warna Primary</span>
+                      </div>
+                      <span id="primaryHex" class="hex-chip">#F59E0B</span>
+                    </div>
+                    <div class="rgb-row"><span>R</span><input id="pR" type="range" min="0" max="255" oninput="onRgbSlider('primary')" /><span id="pRv" class="rgb-val">245</span></div>
+                    <div class="rgb-row"><span>G</span><input id="pG" type="range" min="0" max="255" oninput="onRgbSlider('primary')" /><span id="pGv" class="rgb-val">158</span></div>
+                    <div class="rgb-row"><span>B</span><input id="pB" type="range" min="0" max="255" oninput="onRgbSlider('primary')" /><span id="pBv" class="rgb-val">11</span></div>
+                  </div>
+
+                  <div class="rgb-card">
+                    <div class="rgb-head">
+                      <div class="rgb-head-left">
+                        <input type="color" id="secondaryPicker" class="color-native" oninput="onColorPicker('secondary', this.value)" />
+                        <span data-i18n="secondaryColor">Warna Secondary</span>
+                      </div>
+                      <span id="secondaryHex" class="hex-chip">#0D9488</span>
+                    </div>
+                    <div class="rgb-row"><span>R</span><input id="sR" type="range" min="0" max="255" oninput="onRgbSlider('secondary')" /><span id="sRv" class="rgb-val">13</span></div>
+                    <div class="rgb-row"><span>G</span><input id="sG" type="range" min="0" max="255" oninput="onRgbSlider('secondary')" /><span id="sGv" class="rgb-val">148</span></div>
+                    <div class="rgb-row"><span>B</span><input id="sB" type="range" min="0" max="255" oninput="onRgbSlider('secondary')" /><span id="sBv" class="rgb-val">136</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Font Scale & UI Density Card -->
+              <div class="settings-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardScaleIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="scaleSectionTitle">Ukuran Font &amp; Kerapatan UI</h2>
+                      <p class="card-sub" data-i18n="scaleSectionSub">Atur skala teks (90%–120%) dan kerapatan ruang baca, tersinkron ke Cloudflare D1.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field-grid-2">
+                  <div class="field">
+                    <div class="field-label-row">
+                      <label for="optUiScale" data-i18n="fontScaleLabel">Skala Ukuran Huruf</label>
+                      <span id="uiScaleBadge" class="hex-chip">100%</span>
+                    </div>
+                    <div class="scale-control-box">
+                      <input id="optUiScale" type="range" min="90" max="120" step="5" value="100" oninput="onUiScaleChange(this.value)" />
+                      <div class="scale-presets">
+                        <button type="button" class="scale-chip" onclick="onUiScaleChange(90)">90%</button>
+                        <button type="button" class="scale-chip" onclick="onUiScaleChange(100)">100%</button>
+                        <button type="button" class="scale-chip" onclick="onUiScaleChange(110)">110%</button>
+                        <button type="button" class="scale-chip" onclick="onUiScaleChange(120)">120%</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label data-i18n="densityLabel">Kerapatan Antarmuka</label>
+                    <div class="segmented density-seg">
+                      <button type="button" id="densCompactBtn" onclick="setUiDensity('compact')" data-i18n="densityCompact">Compact</button>
+                      <button type="button" id="densComfyBtn" class="active" onclick="setUiDensity('comfortable')" data-i18n="densityComfy">Nyaman</button>
+                    </div>
+                    <span class="card-sub" data-i18n="densityHint">Compact menampilkan lebih banyak baris di layar; Nyaman memberi ruang lega.</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Project Folders / Tags Card -->
+              <div class="settings-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardFolderIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="folderSectionTitle">Folder / Tag Proyek Sidebar</h2>
+                      <p class="card-sub" data-i18n="folderSectionSub">Kelompokkan chat berdasarkan proyek atau mata kuliah. Tersinkron di semua perangkat.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="inline-action-input">
+                  <div class="input-modern-wrap" style="flex:1">
+                    <input id="newFolderInput" type="text" maxlength="24" placeholder="Nama folder baru (misal: Skripsi, Flutter, Bisnis)..." onkeydown="if(event.key==='Enter') addCustomFolder()" />
+                  </div>
+                  <button type="button" class="btn" onclick="addCustomFolder()">
+                    <span id="addFolderIcon" class="ico-slot"></span>
+                    <span data-i18n="addFolder">Tambah Folder</span>
+                  </button>
+                </div>
+                <div id="foldersManageList" class="chip-manage-list"></div>
+              </div>
+
+              <!-- Offline TTS Voice Pack Manager (Auto-Downloadable Neural Voice Packs for Desktop/Offline) -->
+              <div class="settings-card" id="offlineTtsPackCard">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardTtsPackIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="ttsPackTitle">Paket Suara TTS Offline</h2>
+                      <p class="card-sub" data-i18n="ttsPackSub">Unduh paket suara bahasa langsung ke penyimpanan lokal browser agar fitur bacakan jawaban berjalan akurat secara offline di Desktop maupun HP.</p>
+                    </div>
+                  </div>
+                  <button type="button" id="ttsPackRefreshBtn" class="btn btn-icon" onclick="renderOfflineTtsPacksUI()" title="Periksa status paket suara"></button>
+                </div>
+                <div id="offlineTtsPacksList" class="tts-pack-list"></div>
+              </div>
+            </div>
+
+            <!-- TAB 2: OTAK & PRESET AI -->
+            <div class="settings-tab-panel" id="stab-ai">
+              <!-- Cross-Model User Memory ("Memori Tentang Saya") -->
+              <div class="settings-card memory-hero-card" id="userMemoryCard">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardUserMemIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="userMemTitle">Memori Tentang Saya (Lintas Semua Model AI)</h2>
+                      <p class="card-sub" data-i18n="userMemSub">Fakta dirimu disimpan di D1 dan otomatis dipahami oleh semua model &amp; API key mana pun yang kamu pakai.</p>
+                    </div>
+                  </div>
+                  <label class="toggle-switch-label" title="Otomatis ekstrak fakta penting dari chat kamu">
+                    <input type="checkbox" id="optAutoRemember" checked onchange="onAutoRememberChange(this.checked)" />
+                    <span class="toggle-slider"></span>
+                    <span class="toggle-text" data-i18n="autoRememberLabel">Ingat Otomatis</span>
+                  </label>
+                </div>
+
+                <div class="user-mem-add-row">
+                  <div id="csUserMemCat" class="user-mem-cat-col"></div>
+                  <div class="input-modern-wrap" style="flex:1">
+                    <input id="newUserMemInput" type="text" maxlength="260" placeholder="Contoh: Saya mahasiswa IT, suka kode React/Flutter yang rapi &amp; jawaban to-the-point..." onkeydown="if(event.key==='Enter') addUserMemoryFact()" />
+                  </div>
+                  <button type="button" class="btn btn-primary" onclick="addUserMemoryFact()">
+                    <span id="addUserMemIcon" class="ico-slot"></span>
+                    <span data-i18n="addMemoryBtn">Simpan Fakta</span>
+                  </button>
+                </div>
+
+                <div id="userMemoryList" class="user-mem-list"></div>
+
+                <div class="user-mem-foot">
+                  <span id="userMemCountNote" class="card-sub">0 fakta tersimpan</span>
+                  <button type="button" id="clearUserMemBtn" class="btn btn-ghost btn-sm-txt" style="display:none;color:var(--err-text)" onclick="clearAllUserMemories()" data-i18n="clearAllMemBtn">Hapus Semua Memori</button>
+                </div>
+              </div>
+
+              <!-- Personalization -->
+              <div class="settings-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardPersonIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="personTitle">Personalisasi AI</h2>
+                      <p class="card-sub" data-i18n="personSub">Sesuaikan gaya komunikasi, panjang jawaban, kedalaman materi, dan konteks dirimu.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field-grid-2">
+                  <div class="field"><label data-i18n="personTone">Gaya Bahasa</label><div id="csTone"></div></div>
+                  <div class="field"><label data-i18n="personLength">Panjang Jawaban</label><div id="csLength"></div></div>
+                  <div class="field"><label data-i18n="personDepth">Tingkat Kedalaman</label><div id="csDepth"></div></div>
+                  <div class="field"><label data-i18n="personFormat">Format Output Utama</label><div id="csFormat"></div></div>
+                </div>
+
+                <div class="field-grid-2">
+                  <div class="field">
+                    <label for="optNickname" data-i18n="personNickname">Panggilan untuk Kamu (Opsional)</label>
+                    <div class="input-modern-wrap"><input id="optNickname" type="text" placeholder="Contoh: Hafiz / Kak / Bro..." /></div>
+                  </div>
+                  <div class="field">
+                    <label for="optAboutMe" data-i18n="personAbout">Konteks / Minat Kamu (Opsional)</label>
+                    <div class="input-modern-wrap"><input id="optAboutMe" type="text" placeholder="Contoh: Mahasiswa IT, fokus web & Flutter..." /></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- System Prompt & AI Preset Generator -->
+              <div class="settings-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardPresetIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="sysSectionTitle">System Prompt & Preset Cerdas</h2>
+                      <p class="card-sub" data-i18n="sysSectionSub">Gunakan preset profesional bawaan, buat manual, atau kembangkan otomatis dengan AI dari keyword singkat.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field-grid-2">
+                  <div class="field">
+                    <label data-i18n="choosePresetLabel">Terapkan Preset</label>
+                    <div id="csSysPreset"></div>
+                  </div>
+                  <div class="field">
+                    <label for="aiPresetKeyword" data-i18n="aiPresetLabel">Buat Preset Otomatis dengan AI</label>
+                    <div class="inline-action-input">
+                      <div class="input-modern-wrap" style="flex:1">
+                        <input id="aiPresetKeyword" type="text" placeholder="Contoh: preset coding html modern..." onkeydown="if(event.key==='Enter') generatePresetWithAi()" />
+                      </div>
+                      <button id="aiPresetGenBtn" type="button" class="btn btn-primary" onclick="generatePresetWithAi()">
+                        <span id="aiPresetIcon" class="ico-slot"></span>
+                        <span data-i18n="genAiBtn">Generate</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="optSystem" data-i18n="sysPromptLabel">Isi System Prompt Global Aktif</label>
+                  <div class="input-modern-wrap">
+                    <textarea id="optSystem" rows="4" placeholder="Instruksi sistem global yang diterapkan ke seluruh model AI..."></textarea>
+                  </div>
+                </div>
+
+                <div class="inline-action-input">
+                  <div class="input-modern-wrap" style="flex:1">
+                    <input id="manualPresetName" type="text" placeholder="Nama preset baru untuk menyimpan teks di atas..." />
+                  </div>
+                  <button type="button" class="btn" onclick="saveManualPreset()">
+                    <span id="savePresetIcon" class="ico-slot"></span>
+                    <span data-i18n="saveAsPreset">Simpan Preset</span>
+                  </button>
+                </div>
+
+                <div id="customPresetsList" class="chip-manage-list"></div>
+              </div>
+
+              <!-- Slash Prompt Templates -->
+              <div class="settings-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardTplIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="tplSectionTitle">Pustaka Template Prompt (Perintah "/")</h2>
+                      <p class="card-sub" data-i18n="tplSectionSub">Ketik / di kolom chat untuk memanggil template cepat.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field-grid-2">
+                  <div class="field">
+                    <label for="newTplCmd" data-i18n="tplCmdLabel">Perintah Singkat (tanpa spasi)</label>
+                    <div class="input-modern-wrap"><input id="newTplCmd" type="text" placeholder="contoh: review-kode" /></div>
+                  </div>
+                  <div class="field">
+                    <label for="newTplTitle" data-i18n="tplTitleLabel">Judul Template</label>
+                    <div class="input-modern-wrap"><input id="newTplTitle" type="text" placeholder="Review & Cari Bug Kode" /></div>
+                  </div>
+                </div>
+                <div class="inline-action-input">
+                  <div class="input-modern-wrap" style="flex:1">
+                    <input id="newTplBody" type="text" placeholder="Isi prompt template lengkap..." />
+                  </div>
+                  <button type="button" class="btn" onclick="addPromptTemplate()">
+                    <span id="addTplIcon" class="ico-slot"></span>
+                    <span data-i18n="addTemplate">Tambah</span>
+                  </button>
+                </div>
+                <div id="promptTemplatesList" class="chip-manage-list"></div>
+              </div>
+
+              <!-- Multi-AI Workers & Synthesizer (v5.4 Smart Live Auto-Discovery) -->
+              <div class="settings-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardModelsIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="workersLabel">Tim Model AI &amp; Synthesizer</h2>
+                      <p class="card-sub" data-i18n="workersHint">Hanya menampilkan model live dari API key aktif. Model otomatis cocok peran &amp; pindah otomatis jika kena limit.</p>
+                    </div>
+                  </div>
+                  <div class="card-actions-wrap">
+                    <button type="button" id="autoSelectModelsBtn" class="btn btn-primary" onclick="autoSelectActiveModels(false)">
+                      <span id="autoSelectIcon" class="ico-slot"></span>
+                      <span data-i18n="autoSelectBtn">Auto-Pilih Model Aktif</span>
+                    </button>
+                    <button type="button" id="refreshCatalogBtn" class="btn btn-icon" onclick="discoverLiveModels(true)" title="Segarkan katalog model live dari server provider"></button>
+                    <button type="button" class="btn" onclick="addWorkerRow()">
+                      <span id="addModelIcon" class="ico-slot"></span>
+                      <span data-i18n="addModel">Tambah</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Live Discovered Platforms Strip -->
+                <div id="liveCatalogStrip" class="live-catalog-strip"></div>
+
+                <div id="workerEditorList" class="worker-list-editor"></div>
+
+                <div class="synth-highlight-box">
+                  <div class="synth-box-head">
+                    <span class="slot-badge synth-badge">SYNTHESIZER FINAL</span>
+                    <span class="card-sub">Model utama penyatu jawaban Council / Debat &amp; default Mode Cepat</span>
+                  </div>
+                  <div class="field-grid-2">
+                    <div class="field">
+                      <label data-i18n="synthProvLabel">Platform Synthesizer</label>
+                      <div id="csSynthProv"></div>
+                    </div>
+                    <div class="field">
+                      <label data-i18n="synthLabel">Model Synthesizer Final</label>
+                      <div id="csSynthModel"></div>
+                      <div id="synthCustomWrap" class="input-modern-wrap" style="display:none;margin-top:6px">
+                        <input id="optSynthModel" type="text" placeholder="Ketik Model ID manual..." />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Temperature Slider (Precision vs Creativity) -->
+                <div class="field">
+                  <div class="field-label-row">
+                    <label for="optTemp" data-i18n="tempLabel">Temperature AI (Presisi vs Kreativitas)</label>
+                    <span id="tempValBadge" class="hex-chip">0.5</span>
+                  </div>
+                  <div class="scale-control-box">
+                    <input id="optTemp" type="range" min="0" max="1" step="0.1" value="0.5" oninput="onTempChange(this.value)" />
+                    <div class="scale-presets">
+                      <button type="button" class="temp-chip" data-tval="0.1" onclick="onTempChange(0.1)">0.1 Coding/Akurat</button>
+                      <button type="button" class="temp-chip" data-tval="0.5" onclick="onTempChange(0.5)">0.5 Seimbang</button>
+                      <button type="button" class="temp-chip" data-tval="0.8" onclick="onTempChange(0.8)">0.8 Kreatif</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Reasoning Effort Level (Synced 2-way with Model/Mode Selector) -->
+                <div class="field">
+                  <div class="field-label-row">
+                    <label data-i18n="reasoningLabel">Tingkat Penalaran AI</label>
+                    <span id="reasoningValBadge" class="hex-chip">Menengah</span>
+                  </div>
+                  <div class="segmented reasoning-seg" id="settingsReasoningSeg">
+                    <button type="button" data-rval="low" onclick="setReasoningEffort('low')" data-i18n="reasonLow">Rendah</button>
+                    <button type="button" data-rval="medium" class="active" onclick="setReasoningEffort('medium')" data-i18n="reasonMedium">Menengah</button>
+                    <button type="button" data-rval="high" onclick="setReasoningEffort('high')" data-i18n="reasonHigh">Tinggi</button>
+                    <button type="button" data-rval="ultra" onclick="setReasoningEffort('ultra')" data-i18n="reasonUltra">Ultra</button>
+                  </div>
+                  <span class="card-sub" data-i18n="reasoningHint">Tersinkron langsung dengan pemilih mode/model di ruang chat.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: KONEKSI & PIN -->
+            <div class="settings-tab-panel" id="stab-security">
+              <div class="settings-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardKeyIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="apiSectionTitle">Kunci API Provider</h2>
+                      <p class="card-sub" data-i18n="apiKeyHint">Mendukung rotasi multi-key: pisahkan beberapa key dengan koma (key1,key2). Otomatis rotasi saat terkena limit 429.</p>
+                    </div>
+                  </div>
+                  <div class="card-actions-wrap">
+                    <span id="apiKeyLockBadge" class="secret-tag">Terkunci</span>
+                    <button type="button" id="apiKeyLockToggleBtn" class="btn btn-primary" onclick="onApiKeyLockToggleClick()">
+                      <span id="apiKeyLockBtnIcon" class="ico-slot"></span>
+                      <span id="apiKeyLockBtnText" data-i18n="apiKeyUnlockBtn">Buka Kunci</span>
+                    </button>
+                    <button class="btn" onclick="navigateTo('guide')" data-i18n="openGuideShort">Lihat Panduan Setup</button>
+                  </div>
+                </div>
+
+                <div id="apiKeyLockNotice" class="api-lock-notice" style="display:none"></div>
+                <div id="apiKeysManager" class="api-keys-manager"></div>
+              </div>
+
+              <!-- Model Health Check Card -->
+              <div class="settings-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardHealthIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="healthTitle">Cek Kesehatan &amp; Latensi Model</h2>
+                      <p class="card-sub" data-i18n="healthSub">Uji cepat seluruh model pekerja &amp; synthesizer untuk mendeteksi model gratis yang sedang down atau kena limit.</p>
+                    </div>
+                  </div>
+                  <div class="card-actions-wrap">
+                    <button type="button" id="autoHealBtn" class="btn btn-secondary-soft" style="display:none" onclick="autoSelectActiveModels(true)">
+                      <span id="autoHealIcon" class="ico-slot"></span>
+                      <span data-i18n="autoHealBtn">Ganti Otomatis Model Merah</span>
+                    </button>
+                    <button type="button" id="runHealthBtn" class="btn btn-primary" onclick="runModelHealthCheck()">
+                      <span id="runHealthIcon" class="ico-slot"></span>
+                      <span data-i18n="runHealthBtn">Tes Semua Model</span>
+                    </button>
+                  </div>
+                </div>
+                <div id="healthResultsList" class="health-list">
+                  <div class="card-sub" data-i18n="healthIdleHint">Klik "Tes Semua Model" untuk memeriksa status aktif &amp; kecepatan respon.</div>
+                </div>
+              </div>
+              <!-- Model Cooldown & Health State (D1) -->
+              <div class="settings-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardCooldownIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="cooldownTitle">Status Cooldown &amp; Pemulihan Model (D1)</h2>
+                      <p class="card-sub" data-i18n="cooldownSub">Model yang terkena limit 429 atau error otomatis diistirahatkan sementara. Reset jika kuota sudah pulih.</p>
+                    </div>
+                  </div>
+                  <div class="card-actions-wrap">
+                    <button type="button" id="refreshCooldownBtn" class="btn btn-icon" onclick="loadModelHealthPanel()" title="Muat ulang status cooldown"></button>
+                    <button type="button" id="resetAllCooldownBtn" class="btn btn-danger" onclick="resetModelCooldown('', '')" data-i18n="resetAllCooldown">Reset Semua Cooldown</button>
+                  </div>
+                </div>
+                <div id="cooldownList" class="health-list">
+                  <div class="card-sub" data-i18n="cooldownEmpty">Belum ada catatan cooldown model di database.</div>
+                </div>
+              </div>
+
+
+            </div>
+
+            <!-- TAB 4: AKUN & KELOLA PENGGUNA -->
+            <div class="settings-tab-panel" id="stab-account">
+              <!-- Account Security Card (Native Email + Password Multi-User Auth) -->
+              <div class="settings-card" id="accountSecurityCard">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardAccountIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="accountSectionTitle">Akun &amp; Keamanan (Email &amp; Kata Sandi)</h2>
+                      <p class="card-sub" id="accountStatusHint">Login sekali permanen dengan sesi terenkripsi di Cloudflare D1.</p>
+                    </div>
+                  </div>
+                  <div class="card-actions-wrap">
+                    <button type="button" class="btn" onclick="openSetupWizard(true)">
+                      <span id="openWizardBtnIcon" class="ico-slot"></span>
+                      <span data-i18n="openSetupWizard">Wizard Setup</span>
+                    </button>
+                    <button type="button" id="logoutAccountBtn" class="btn btn-danger" onclick="logoutUser()">
+                      <span data-i18n="logoutBtn">Keluar (Logout)</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="accountProfileSummary" class="account-summary-strip"></div>
+
+                <div class="field-grid-2">
+                  <div class="field">
+                    <label for="acctCurPwd" data-i18n="curPwdLabel">Kata Sandi Saat Ini</label>
+                    <div class="input-modern-wrap">
+                      <input id="acctCurPwd" type="password" autocomplete="current-password" placeholder="••••••" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="acctNewPwd" data-i18n="newPwdLabel">Kata Sandi Baru (min. 6 karakter)</label>
+                    <div class="input-modern-wrap">
+                      <input id="acctNewPwd" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter" />
+                    </div>
+                  </div>
+                </div>
+
+                <div id="acctRecoveryReveal" class="recovery-code-box" style="display:none"></div>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button type="button" id="changePwdBtn" class="btn btn-primary" onclick="changeAccountPassword()" data-i18n="changePwdBtn">Ubah Kata Sandi</button>
+                  <button type="button" id="regenRecBtn" class="btn" onclick="regenerateRecoveryCode()" data-i18n="regenRecBtn">Buat Ulang Kode Pemulihan</button>
+                </div>
+              </div>
+
+              <!-- Android-Only Biometric Passkey Manager (Hidden on Desktop!) -->
+              <div class="settings-card" id="androidPasskeyCard" style="display:none">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardPasskeyIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="passkeyCardTitle">Passkey Android (Sidik Jari / Wajah)</h2>
+                      <p class="card-sub" data-i18n="passkeyCardSub">Masuk cepat dan buka kunci API Key di perangkat Android menggunakan biometrik tanpa mengetik kata sandi.</p>
+                    </div>
+                  </div>
+                  <button type="button" id="registerPasskeyBtn" class="btn btn-primary" onclick="registerAndroidPasskey()">
+                    <span id="regPasskeyIcon" class="ico-slot"></span>
+                    <span data-i18n="passkeyAddBtn">Daftar Passkey</span>
+                  </button>
+                </div>
+                <div id="androidPasskeyList" class="passkey-list">
+                  <div class="card-sub" data-i18n="passkeyEmpty">Belum ada Passkey Android terdaftar.</div>
+                </div>
+              </div>
+
+              <!-- Admin / Owner Multi-User Management Panel (Hidden for Regular Users) -->
+              <div class="settings-card" id="adminUsersCard" style="display:none">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardAdminUsersIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="adminUsersTitle">Kelola Akun Pengguna (Admin)</h2>
+                      <p class="card-sub" data-i18n="adminUsersSub">Pantau seluruh akun terdaftar, lakukan Temp Ban, Ban permanen, Unban, Force Logout, atau Hapus akun.</p>
+                    </div>
+                  </div>
+                  <button type="button" id="refreshAdminUsersBtn" class="btn btn-icon" onclick="loadAdminUsersList()" title="Muat ulang daftar pengguna"></button>
+                </div>
+                <div id="adminUsersList" class="admin-users-list">
+                  <div class="card-sub" data-i18n="adminUsersLoading">Memuat daftar akun...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: DATA -->
+            <div class="settings-tab-panel" id="stab-data">
+              <div class="settings-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardDataIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="dataSectionTitle">Database & Portabilitas Data</h2>
+                      <p class="card-sub" id="dataSectionStatus">Sinkronisasi Cloudflare D1</p>
+                    </div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn" onclick="exportAllBackup()" data-i18n="backupJson">Backup Riwayat (.json)</button>
+                  <button class="btn" onclick="document.getElementById('importFile').click()" data-i18n="restoreJson">Restore Riwayat</button>
+                  <button id="migrateLocalBtn" class="btn btn-primary" style="display:none" onclick="migrateLocalToD1()" data-i18n="migrateBtn">Migrasi Chat Lokal ke D1</button>
+                  <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importAllBackup(event)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 6: BATAS PENGGUNAAN -->
+            <div class="settings-tab-panel" id="stab-usage">
+              <div class="settings-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardUsageIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="tabUsage">Batas Penggunaan</h2>
+                      <p class="card-sub" data-i18n="usageTabSub">Pantau sisa kuota permintaan, token harian, status cooldown, dan jadwal reset per platform &amp; API key.</p>
+                    </div>
+                  </div>
+                  <button type="button" class="btn" id="settingsUsageRefreshBtn" onclick="refreshSettingsUsageTab(this)">
+                    <span id="settingsUsageRefreshIcon" class="ico-slot"></span>
+                    <span data-i18n="refreshUsageBtn">Perbarui</span>
+                  </button>
+                </div>
+                <div id="settingsUsageSlot" class="settings-usage-slot"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- DEDICATED NON-OVERLAPPING SETTINGS FOOTER BAR -->
+        <div id="settingsSaveBar" class="settings-footer-bar">
+          <div class="settings-footer-inner">
+            <div class="save-bar-left">
+              <span id="unsavedIndicator" class="unsaved-pill" style="display:none" data-i18n="unsavedChanges">Ada perubahan belum disimpan</span>
+            </div>
+            <div class="save-bar-right">
+              <button type="button" class="btn" onclick="cancelSettingsChanges()" data-i18n="cancel">Batal</button>
+              <button type="button" class="btn btn-primary" onclick="saveSettings()" data-i18n="saveChanges">Simpan Perubahan</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: DEDICATED API SETUP GUIDE PAGE -->
+      <section id="viewGuide" class="view-pane">
+        <div class="page-scroll">
+          <div class="page-container">
+            <div class="page-hero">
+              <div>
+                <h1 data-i18n="guidePageTitle">Panduan Setup API Key</h1>
+                <p data-i18n="guidePageSub">Langkah praktis mendapatkan API key 100% gratis dan memasangnya dengan aman sesuai platform pilihanmu.</p>
+              </div>
+              <div class="card-actions-wrap"><button class="btn" onclick="openSetupWizard(true)" data-i18n="openSetupWizard">Wizard Setup</button><button class="btn btn-primary" onclick="navigateTo('settings','security')" data-i18n="goToSettings">Buka Pengaturan API</button></div>
+            </div>
+
+            <div class="guide-tabs" id="guideTabs" role="tablist"></div>
+            <div id="guideContent" class="settings-card"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- COMMAND PALETTE & FULL-TEXT SEARCH MODAL (Ctrl+K) -->
+  <div id="cmdModal" class="modal-overlay cmd-overlay" role="dialog" aria-modal="true" aria-label="Command Palette" onclick="if(event.target===this) closeCmdPalette()">
+    <div class="cmd-shell">
+      <div class="cmd-input-row">
+        <span id="cmdSearchIcon" class="ico-slot" style="color:var(--text-muted)"></span>
+        <input id="cmdInput" type="text" placeholder="Cari isi percakapan atau ketik perintah (tema, mode, pengaturan)..." oninput="onCmdInput(this.value)" onkeydown="onCmdKeydown(event)" autocomplete="off" />
+        <button type="button" class="btn btn-ghost btn-icon-sm" onclick="closeCmdPalette()" id="cmdCloseBtn"></button>
+      </div>
+      <div id="cmdResults" class="cmd-results"></div>
+      <div class="cmd-footer">
+        <span>&uarr;&darr; Navigasi &bull; Enter Pilih &bull; Esc Tutup</span>
+        <span data-i18n="cmdFullTextHint">Pencarian menyeluruh ke Cloudflare D1</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ATTACHMENT / HD IMAGE / LONG-PASTE PREVIEW MODAL -->
+  <div id="attachPreviewModal" class="modal-overlay" role="dialog" aria-modal="true" onclick="if(event.target===this) closeAttachPreview()">
+    <div class="modal-card lightbox-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <strong id="attachPreviewTitle" style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Lampiran</strong>
+          <span id="attachPreviewBadge" class="hex-chip" style="display:none">HD</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button type="button" id="attachPreviewDlBtn" class="btn btn-ghost btn-icon-sm" style="display:none" onclick="downloadLightboxImage()" title="Unduh gambar HD"></button>
+          <button class="btn btn-ghost btn-icon-sm" onclick="closeAttachPreview()" id="attachPreviewCloseBtn"></button>
+        </div>
+      </div>
+      <div id="attachPreviewLoading" style="display:none;align-items:center;justify-content:center;gap:8px;padding:18px;font-size:13px;color:var(--text-muted)">
+        <span class="spinner"></span><span>Memuat gambar kualitas penuh...</span>
+      </div>
+      <img id="attachPreviewImg" class="attach-preview-img" style="display:none" alt="Pratinjau gambar HD" />
+      <pre id="attachPreviewCode" class="attach-preview-pre"></pre>
+    </div>
+  </div>
+
+  <!-- CODE DIFF VIEWER MODAL -->
+  <div id="diffModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="diffModalTitle" onclick="if(event.target===this) closeDiffModal()">
+    <div class="modal-card diff-shell">
+      <div class="diff-head">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <span id="diffModalIcon" class="ico-slot" style="color:var(--accent)"></span>
+          <strong id="diffModalTitle" style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Perbandingan Revisi Kode (Diff)</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span id="diffStatsBadge" class="diff-stats"></span>
+          <button class="btn btn-ghost btn-icon-sm" onclick="closeDiffModal()" id="diffCloseBtn"></button>
+        </div>
+      </div>
+      <div id="diffModalSub" class="diff-sub"></div>
+      <div id="diffBody" class="diff-body"></div>
+    </div>
+  </div>
+
+  <!-- ASSIGN FOLDER / TAG MODAL -->
+  <div id="folderModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="folderModalTitle" onclick="if(event.target===this) closeFolderModal()">
+    <div class="modal-card">
+      <h2 id="folderModalTitle" style="margin:0;font-size:16.5px" data-i18n="assignFolderTitle">Pilih Folder / Tag Proyek</h2>
+      <div id="folderModalOptions" class="folder-modal-grid"></div>
+      <div class="inline-action-input">
+        <div class="input-modern-wrap" style="flex:1">
+          <input id="quickFolderInput" type="text" maxlength="24" placeholder="Atau buat folder baru..." onkeydown="if(event.key==='Enter') createAndAssignFolder()" />
+        </div>
+        <button type="button" class="btn btn-primary" onclick="createAndAssignFolder()" data-i18n="addFolder">Tambah</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end">
+        <button class="btn" onclick="closeFolderModal()" data-i18n="cancel">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LONG-TERM MEMORY MODAL -->
+  <div id="memoryModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="memoryModalTitle" onclick="if(event.target===this) closeMemoryModal()">
+    <div class="modal-card" style="max-width:560px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <h2 id="memoryModalTitle" style="margin:0;font-size:16px" data-i18n="memoryModalTitle">Memori Konteks Jangka Panjang</h2>
+        <button class="btn btn-ghost btn-icon-sm" onclick="closeMemoryModal()" id="memoryModalCloseBtn"></button>
+      </div>
+      <p style="margin:0;font-size:12.5px;color:var(--text-secondary)" data-i18n="memoryModalDesc">Ringkasan otomatis ini dikirim bersama pesan terbaru agar AI tetap mengingat konteks dari awal percakapan.</p>
+      <div class="input-modern-wrap">
+        <textarea id="memorySummaryEditor" rows="7" placeholder="Belum ada ringkasan memori..."></textarea>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn" onclick="triggerManualMemorySummary()" data-i18n="memoryRefreshBtn">Ringkas Ulang dengan AI</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="closeMemoryModal()" data-i18n="cancel">Batal</button>
+          <button class="btn btn-primary" onclick="saveEditedMemorySummary()" data-i18n="save">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RENAME CHAT MODAL -->
+  <div id="renameModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="renameTitle" onclick="if(event.target===this) closeRenameModal()">
+    <div class="modal-card">
+      <h2 id="renameTitle" style="margin:0;font-size:16.5px" data-i18n="renameChatTitle">Ubah Nama Percakapan</h2>
+      <div class="input-modern-wrap">
+        <input id="renameInput" type="text" maxlength="120" onkeydown="if(event.key==='Enter') commitRenameChat()" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn" onclick="closeRenameModal()" data-i18n="cancel">Batal</button>
+        <button class="btn btn-primary" onclick="commitRenameChat()" data-i18n="save">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NATIVE EMAIL & PASSWORD AUTH GATE (LOGIN / REGISTER / FORGOT PASSWORD) -->
+  <div id="authModal" class="modal-overlay auth-overlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card auth-card">
+      <div class="auth-header-row">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span id="authLogoSlot" class="brand-logo"></span>
+          <div>
+            <h2 id="authTitle" style="margin:0;font-size:17.5px">SolarMind Council</h2>
+            <p id="authSubtitle" style="margin:2px 0 0;font-size:12px;color:var(--text-muted)" data-i18n="authSub">Masuk sekali, tersinkron permanen</p>
+          </div>
+        </div>
+        <div id="csAuthLang" class="auth-lang-cselect" aria-label="Language"></div>
+      </div>
+
+      <div id="authLegacyNotice" class="auth-legacy-banner" style="display:none"></div>
+
+      <div class="segmented auth-tabs" role="tablist">
+        <button type="button" id="authTabLogin" class="active" onclick="switchAuthMode('login')" data-i18n="authLogin">Masuk</button>
+        <button type="button" id="authTabRegister" onclick="switchAuthMode('register')" data-i18n="authRegister">Daftar</button>
+        <button type="button" id="authTabForgot" onclick="switchAuthMode('forgot')" data-i18n="authForgot">Lupa Sandi</button>
+      </div>
+
+      <div id="authFormFields" class="auth-fields">
+        <div class="field" id="authNameField" style="display:none">
+          <label for="authNameInput" data-i18n="authNameLabel">Nama Tampilan (Opsional)</label>
+          <div class="input-modern-wrap">
+            <input id="authNameInput" type="text" maxlength="60" autocomplete="name" placeholder="Nama kamu..." />
+          </div>
+        </div>
+        <div class="field">
+          <label for="authEmailInput" data-i18n="authEmailLabel">Email</label>
+          <div class="input-modern-wrap">
+            <input id="authEmailInput" type="email" autocomplete="email" placeholder="nama@email.com" onkeydown="if(event.key==='Enter') submitAuthForm()" />
+          </div>
+        </div>
+        <div class="field" id="authRecoveryField" style="display:none">
+          <label for="authRecoveryInput" data-i18n="authRecoveryLabel">Kode Pemulihan (SM-XXXX-XXXX-XXXX)</label>
+          <div class="input-modern-wrap">
+            <input id="authRecoveryInput" type="text" placeholder="SM-XXXX-XXXX-XXXX" style="font-family:var(--font-mono);text-transform:uppercase" onkeydown="if(event.key==='Enter') submitAuthForm()" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="authPasswordInput" id="authPwdLabel" data-i18n="authPasswordLabel">Kata Sandi</label>
+          <div class="input-modern-wrap">
+            <input id="authPasswordInput" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter" onkeydown="if(event.key==='Enter') submitAuthForm()" />
+            <button type="button" class="eye-btn" onclick="togglePass('authPasswordInput', this)" aria-label="Tampilkan"></button>
+          </div>
+        </div>
+        <div class="field" id="authConfirmField" style="display:none">
+          <label for="authConfirmInput" data-i18n="authConfirmLabel">Konfirmasi Kata Sandi</label>
+          <div class="input-modern-wrap">
+            <input id="authConfirmInput" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi" onkeydown="if(event.key==='Enter') submitAuthForm()" />
+          </div>
+        </div>
+      </div>
+
+      <div id="authRecoveryDoneBox" class="recovery-code-box" style="display:none"></div>
+
+      <span id="authErr" style="font-size:12.5px;color:var(--err-text);display:none"></span>
+      <button type="button" id="authSubmitBtn" class="btn btn-primary" onclick="submitAuthForm()" data-i18n="authLoginBtn">Masuk ke Workspace</button>
+      <button type="button" id="authPasskeyLoginBtn" class="btn btn-secondary-soft" style="display:none" onclick="loginWithAndroidPasskey()"><span id="authPasskeyIcon" class="ico-slot"></span><span data-i18n="authPasskeyBtn">Masuk dengan Passkey (Android)</span></button>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE MULTI-USER FIRST-TIME SETUP WIZARD (SYSTEM THEME ADAPTIVE) -->
+  <div id="setupWizardModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="setupWizTitle">
+    <div class="modal-card setup-wiz-card">
+      <div class="setup-wiz-head">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span id="setupWizLogo" class="brand-logo"></span>
+          <div>
+            <h2 id="setupWizTitle" style="margin:0;font-size:17px" data-i18n="wizTitle">Panduan Setup SolarMind Council</h2>
+            <p id="setupWizStepMeta" style="margin:2px 0 0;font-size:12px;color:var(--text-muted)">Langkah 1 dari 3</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon-sm" onclick="closeSetupWizard()" id="setupWizCloseBtn" aria-label="Tutup"></button>
+      </div>
+      <div class="setup-wiz-steps-bar" id="setupWizStepsBar"></div>
+      <div id="setupWizBody" class="setup-wiz-body"></div>
+      <div class="setup-wiz-foot">
+        <button type="button" id="setupWizPrevBtn" class="btn" onclick="stepSetupWizard(-1)" data-i18n="wizPrev">Sebelumnya</button>
+        <div style="display:flex;gap:8px;margin-left:auto">
+          <button type="button" class="btn btn-ghost" onclick="closeSetupWizard()" data-i18n="wizSkip">Lewati</button>
+          <button type="button" id="setupWizNextBtn" class="btn btn-primary" onclick="stepSetupWizard(1)" data-i18n="wizNext">Lanjut</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNIVERSAL CONFIRMATION MODAL (ALL DELETIONS, RESETS & LOGOUTS — DESKTOP & MOBILE POLISHED) -->
+  <div id="confirmModal" class="modal-overlay confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" onclick="if(event.target===this) closeConfirmModal()">
+    <div class="modal-card confirm-modal-card">
+      <div class="confirm-modal-head">
+        <div id="confirmIconBadge" class="confirm-icon-badge tone-danger" aria-hidden="true"></div>
+        <div class="confirm-head-text">
+          <h2 id="confirmTitle" class="confirm-title">Konfirmasi</h2>
+          <p id="confirmMessage" class="confirm-message"></p>
+        </div>
+      </div>
+      <div id="confirmDetailBox" class="confirm-detail-box" style="display:none"></div>
+      <div class="confirm-actions">
+        <button type="button" id="confirmCancelBtn" class="btn confirm-cancel-btn" onclick="closeConfirmModal()" data-i18n="cancel">Batal</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-danger confirm-ok-btn" onclick="commitConfirmModal()">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN BAN / TEMP BAN MODAL -->
+  <div id="adminBanModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="adminBanTitle" onclick="if(event.target===this) closeAdminBanModal()">
+    <div class="modal-card" style="max-width:420px">
+      <h2 id="adminBanTitle" style="margin:0;font-size:16.5px" data-i18n="adminBanTitle">Blokir / Tangguhkan Pengguna</h2>
+      <p id="adminBanTargetLabel" style="margin:0;font-size:13px;color:var(--text-secondary)"></p>
+      <div class="field">
+        <label data-i18n="adminBanDurLabel">Durasi Pemblokiran</label>
+        <div id="csAdminBanDuration"></div>
+      </div>
+      <div class="field">
+        <label for="adminBanReason" data-i18n="adminBanReasonLabel">Alasan (Opsional)</label>
+        <div class="input-modern-wrap">
+          <input id="adminBanReason" type="text" maxlength="180" placeholder="Contoh: Penyalahgunaan atau spam..." />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button type="button" class="btn" onclick="closeAdminBanModal()" data-i18n="cancel">Batal</button>
+        <button type="button" id="adminBanConfirmBtn" class="btn btn-danger" onclick="commitAdminBan()" data-i18n="adminBanSubmit">Terapkan Blokir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI DOCUMENT PREVIEW & DOWNLOAD MODAL (PDF / DOCX / PPTX / XLSX) -->
+  <div id="docPreviewModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="docPreviewTitle" onclick="if(event.target===this) closeDocPreviewModal()">
+    <div class="modal-card doc-preview-shell">
+      <div class="doc-preview-head">
+        <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1">
+          <span id="docPreviewTypeBadge" class="doc-type-badge pdf">PDF</span>
+          <strong id="docPreviewTitle" style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Pratinjau Dokumen</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+          <button type="button" id="docPreviewDlBtn" class="btn btn-primary" style="min-height:34px;padding:0 12px" onclick="downloadActivePreviewDoc()">
+            <span id="docPreviewDlIcon" class="ico-slot"></span>
+            <span data-i18n="docDownload">Unduh File</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-icon-sm" onclick="closeDocPreviewModal()" id="docPreviewCloseBtn" aria-label="Tutup"></button>
+        </div>
+      </div>
+      <div id="docPreviewBody" class="doc-preview-body"></div>
+    </div>
+  </div>
+
+  <!-- UNLOCK API KEYS MODAL (PASSWORD + ANDROID PASSKEY) -->
+  <div id="apiKeyUnlockModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="apiUnlockTitle" onclick="if(event.target===this) closeApiKeyUnlockModal()">
+    <div class="modal-card" style="max-width:400px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="card-icon-badge" id="apiUnlockModalIcon"></div>
+        <div>
+          <h2 id="apiUnlockTitle" style="margin:0;font-size:16px" data-i18n="apiUnlockModalTitle">Buka Kunci Pengaturan API Key</h2>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--text-muted)" data-i18n="apiUnlockModalSub">Masukkan kata sandi akun untuk mengubah atau melihat API key.</p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="apiUnlockPwdInput" data-i18n="authPasswordLabel">Kata Sandi</label>
+        <div class="input-modern-wrap">
+          <input id="apiUnlockPwdInput" type="password" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="••••••" onkeydown="if(event.key==='Enter') submitApiKeyUnlockPassword()" />
+          <button type="button" class="eye-btn" onclick="togglePass('apiUnlockPwdInput', this)" aria-label="Tampilkan"></button>
+        </div>
+      </div>
+      <span id="apiUnlockErr" style="font-size:12px;color:var(--err-text);display:none"></span>
+      <button type="button" id="apiUnlockPasskeyBtn" class="btn btn-secondary-soft" style="display:none" onclick="unlockApiKeysWithAndroidPasskey()">
+        <span id="apiUnlockPasskeyIcon" class="ico-slot"></span>
+        <span data-i18n="apiUnlockPasskeyBtn">Buka dengan Passkey (Android)</span>
+      </button>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button type="button" class="btn" onclick="closeApiKeyUnlockModal()" data-i18n="cancel">Batal</button>
+        <button type="button" id="apiUnlockSubmitBtn" class="btn btn-primary" onclick="submitApiKeyUnlockPassword()" data-i18n="apiKeyUnlockBtn">Buka Kunci</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE TOP TOAST (NON-BLOCKING + UNDO + DISMISS) -->
+  <div id="toast" class="toast" role="status" onclick="event.stopPropagation()">
+    <span id="toastText" class="toast-text"></span>
+    <button type="button" id="toastActionBtn" class="toast-action-btn" style="display:none"></button>
+    <button type="button" id="toastCloseBtn" class="toast-close-btn" onclick="hideToast()" aria-label="Tutup notifikasi"></button>
+  </div>
+
+  <script defer src="/app.js?v=7.7.2"></script>
+  <script defer src="/js/ui-desktop.js?v=7.7.2"></script>
+  <script defer src="/js/ui-mobile.js?v=7.7.2"></script>
+  <script defer src="/v71-modules.js?v=7.7.2"></script>
+</body>
+</html>
