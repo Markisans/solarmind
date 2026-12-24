@@ -1214,7 +1214,7 @@ function calcRemainingPct(rem, max) {
   return Math.round(raw);
 }
 
-function renderUsageWidgetHtml() {
+function renderUsageWidgetHtml(compactPopover) {
   var active = getActiveProvidersList();
   var tz = getClientTimezoneInfo();
 
@@ -1378,6 +1378,35 @@ function renderUsageWidgetHtml() {
     topHtml += '</div></div>';
   }
 
+  if (compactPopover) {
+    var moreBtnLabel = state.lang === "en" ? "View full usage & tokens" : "Lihat usage/token selengkapnya";
+    return (
+      '<div class="usage-card usage-card-compact">'
+      + '<div class="usage-head">'
+      +   '<div class="usage-title-row"><span class="usage-ring-slot">' + buildHoloUsageRingSvg(globalPct) + '</span><span>' + escapeHtml(t("usageGlobalTitle")) + '</span></div>'
+      +   '<span class="usage-tz-pill" title="' + escapeHtml("Zona waktu otomatis: " + tz.iana) + '">' + escapeHtml(tz.shortLabel) + '</span>'
+      + '</div>'
+      + '<div class="usage-global-row">'
+      +   '<div class="usage-global-meta"><span>' + escapeHtml(t("usageLeft", { r: globalRem, m: globalMax })) + '</span><strong>' + globalPct + '%</strong></div>'
+      +   '<div class="usage-bar-lg"><div class="usage-fill' + (globalPct <= 15 ? " warn-fill" : "") + '" style="width:' + globalPct + '%"></div></div>'
+      + '</div>'
+      + '<div class="usage-global-token-box">'
+      +   '<div class="usage-tok-head">'
+      +     '<span class="usage-tok-title-group"><span>' + escapeHtml(t("usageTokenGlobalTitle")) + '</span><span class="usage-tok-total" title="' + globalTokMax.toLocaleString() + ' token">' + formatCompactTokens(globalTokMax) + '</span></span>'
+      +     '<span class="usage-tok-nums" title="' + escapeHtml(availLbl) + ': ' + globalTokRem.toLocaleString() + ' • ' + escapeHtml(usedLbl) + ': ' + globalTokUsed.toLocaleString() + '">' + escapeHtml(availLbl) + ' <strong>' + formatCompactTokens(globalTokRem) + '</strong> &bull; ' + escapeHtml(usedLbl) + ' <strong>' + formatCompactTokens(globalTokUsed) + '</strong></span>'
+      +   '</div>'
+      +   '<div class="usage-mini-bar-row">'
+      +     '<div class="usage-bar-mini"><div class="usage-fill' + (globalTokPct <= 15 ? " warn-fill" : "") + '" style="width:' + globalTokPct + '%"></div></div>'
+      +     '<span class="usage-mini-pct">' + globalTokPct + '%</span>'
+      +   '</div>'
+      + '</div>'
+      + '<button type="button" class="btn usage-more-btn" onclick="closeAllMenus();navigateTo(\'settings\',\'usage\')">'
+      +   ICONS.barChart + '<span>' + escapeHtml(moreBtnLabel) + '</span>'
+      + '</button>'
+      + '</div>'
+    );
+  }
+
   return (
     '<div class="usage-card">'
     + '<div class="usage-head">'
@@ -1519,17 +1548,18 @@ function renderCompactUsageBarHtml() {
 }
 
 function refreshUsageDisplays() {
-  var html = renderUsageWidgetHtml();
+  var fullHtml = renderUsageWidgetHtml(false);
+  var popHtml = renderUsageWidgetHtml(true);
   var popBody = document.getElementById("usagePopoverBody");
   if (popBody) {
     popBody.innerHTML =
       '<div class="usage-pop-close-row">'
       + '<button type="button" class="btn btn-ghost btn-icon-sm" onclick="closeAllMenus()" aria-label="Tutup">' + ICONS.close + '</button>'
       + '</div>'
-      + html;
+      + popHtml;
   }
   var settingsUsageSlot = document.getElementById("settingsUsageSlot");
-  if (settingsUsageSlot) settingsUsageSlot.innerHTML = html;
+  if (settingsUsageSlot) settingsUsageSlot.innerHTML = fullHtml;
   var homeSlot = document.getElementById("homeUsageSlot");
   if (homeSlot) homeSlot.innerHTML = renderCompactUsageBarHtml();
 }
