@@ -849,9 +849,306 @@ html[data-surface="glass"][data-theme="light"] .settings-card {
   .history-item:active,
   .dd-item:active,
   .mode-opt:active,
-  .cselect-opt:active {
+  .cselect-opt:active,
+  .msh-row:active,
+  .msh-profile-card:active,
+  body.mobile-settings-detail .settings-tab-panel.active {
     animation: none !important;
     transition: none !important;
     transform: none;
   }
+}
+
+/* ============================================================================
+   MOBILE GEMINI-STYLE GROUPED SETTINGS HUB & SEAMLESS SUB-PAGES (<= 820px)
+   ============================================================================ */
+.mobile-settings-hub {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 0 18px;
+}
+body.mobile-settings-hub .mobile-settings-hub {
+  display: flex;
+}
+body.mobile-settings-hub #viewSettings .page-hero,
+body.mobile-settings-hub #viewSettings #settingsTabs,
+body.mobile-settings-hub #viewSettings .settings-tab-panel,
+body.mobile-settings-hub #viewSettings #settingsSaveBar {
+  display: none !important;
+}
+
+/* Hide desktop hero & 6-icon tab grid when inside a focused mobile sub-page */
+body.mobile-settings-detail #viewSettings .page-hero,
+body.mobile-settings-detail #viewSettings #settingsTabs {
+  display: none !important;
+}
+body.mobile-settings-detail[data-mobile-settings-sec="usage"] #viewSettings #settingsSaveBar {
+  display: none !important;
+}
+/* Split Appearance vs Workspace cleanly on Mobile without touching Desktop */
+body.mobile-settings-detail[data-mobile-settings-sec="appearance"] #stab-appearance .settings-card[data-mcat="workspace"] {
+  display: none !important;
+}
+body.mobile-settings-detail[data-mobile-settings-sec="workspace"] #stab-appearance .settings-card[data-mcat="appearance"] {
+  display: none !important;
+}
+
+@keyframes mobileSubSlideIn {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+html[dir="rtl"] .mobile-settings-detail .settings-tab-panel.active {
+  animation-name: mobileSubSlideInRtl;
+}
+@keyframes mobileSubSlideInRtl {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+body.mobile-settings-detail .settings-tab-panel.active {
+  animation: mobileSubSlideIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-settings-subhead {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  z-index: 20;
+}
+html[data-surface="glass"] .mobile-settings-subhead {
+  background: var(--glass-bg-surface);
+  border-bottom-color: var(--glass-border);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+html[data-surface="oled"][data-theme="dark"] .mobile-settings-subhead {
+  background: #000000;
+  border-bottom-color: #181c24;
+}
+.mobile-sub-back-btn {
+  min-height: 38px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  gap: 5px !important;
+  color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+  border: 1px solid var(--accent-border) !important;
+  flex-shrink: 0;
+}
+.mobile-sub-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.msh-header {
+  padding: 4px 4px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.msh-header h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+.msh-header p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.msh-profile-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.14s ease;
+}
+.msh-profile-card:active {
+  transform: scale(0.985);
+  background: var(--bg-hover);
+}
+.msh-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #10b981, #3b82f6);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.msh-profile-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.msh-profile-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msh-profile-email {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msh-role-badge {
+  font-size: 9.5px;
+  font-weight: 750;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  letter-spacing: 0.04em;
+}
+
+.msh-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.msh-group-label {
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.msh-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+.msh-row {
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.12s ease, transform 0.1s ease;
+}
+.msh-row:last-child {
+  border-bottom: none;
+}
+.msh-row:active {
+  background: var(--bg-hover);
+  transform: scale(0.99);
+}
+.msh-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.msh-ico svg.ico {
+  width: 18px;
+  height: 18px;
+}
+.msh-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.msh-title {
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+.msh-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msh-chev {
+  color: var(--text-muted);
+  opacity: 0.72;
+  flex-shrink: 0;
+}
+html[dir="rtl"] .msh-chev {
+  transform: rotate(180deg);
+}
+html[dir="rtl"] .msh-profile-card,
+html[dir="rtl"] .msh-row {
+  text-align: right;
+}
+
+/* Theme Surface Parity for Mobile Settings Hub (Glass & OLED) */
+html[data-surface="glass"] .msh-profile-card,
+html[data-surface="glass"] .msh-list {
+  background: var(--glass-bg-surface);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-rim);
+}
+html[data-surface="oled"][data-theme="dark"] .msh-profile-card,
+html[data-surface="oled"][data-theme="dark"] .msh-list {
+  background: #06080c;
+  border-color: #1c212c;
+}
+html[data-surface="oled"][data-theme="dark"] .msh-row {
+  border-bottom-color: #161a24;
 }

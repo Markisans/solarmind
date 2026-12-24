@@ -155,7 +155,7 @@
             <span id="topUsageLabel" class="usage-pill-text">0/0</span>
             <span id="topUsagePct" class="usage-pill-pct">100%</span>
           </button>
-          <button id="topBackChatBtn" class="btn btn-ghost" style="display:none" onclick="navigateTo('chat')">
+          <button id="topBackChatBtn" class="btn btn-ghost" style="display:none" onclick="handleTopBackAction()">
             <span id="topBackIcon" class="ico-slot"></span>
             <span class="back-chat-label" data-i18n="backToChat">Kembali</span>
           </button>
@@ -369,8 +369,20 @@
 
       <!-- VIEW 2: DEDICATED TABBED SETTINGS PAGE (4 CLEAN CATEGORIES) -->
       <section id="viewSettings" class="view-pane">
+        <!-- Mobile-Only Sticky Sub-Page Header (Hidden on Desktop) -->
+        <div id="mobileSettingsSubHeader" class="mobile-settings-subhead" style="display:none">
+          <button type="button" class="btn btn-ghost mobile-sub-back-btn" onclick="closeMobileSettingsDetail()" aria-label="Kembali ke daftar pengaturan">
+            <span id="mobileSubBackIcon" class="ico-slot"></span>
+            <span data-i18n="settingsNav">Pengaturan</span>
+          </button>
+          <span id="mobileSettingsSubTitle" class="mobile-sub-title">Tampilan</span>
+        </div>
+
         <div class="page-scroll">
           <div class="page-container">
+            <!-- Mobile-Only Gemini-Style Grouped Settings Hub (Hidden on Desktop) -->
+            <div id="mobileSettingsHub" class="mobile-settings-hub"></div>
+
             <div class="page-hero">
               <div>
                 <h1 data-i18n="settingsTitle">Pengaturan Workspace</h1>
@@ -412,7 +424,7 @@
 
             <!-- TAB 1: TAMPILAN -->
             <div class="settings-tab-panel active" id="stab-appearance">
-              <div class="settings-card">
+              <div class="settings-card" data-mcat="appearance">
                 <div class="card-header">
                   <div class="card-title-group">
                     <div class="card-icon-badge" id="cardPaletteIcon"></div>
@@ -490,7 +502,7 @@
               </div>
 
               <!-- Font Scale & UI Density Card -->
-              <div class="settings-card">
+              <div class="settings-card" data-mcat="appearance">
                 <div class="card-header">
                   <div class="card-title-group">
                     <div class="card-icon-badge" id="cardScaleIcon"></div>
@@ -530,7 +542,7 @@
               </div>
 
               <!-- Project Folders / Tags Card -->
-              <div class="settings-card">
+              <div class="settings-card" data-mcat="workspace">
                 <div class="card-header">
                   <div class="card-title-group">
                     <div class="card-icon-badge" id="cardFolderIcon"></div>
@@ -553,7 +565,7 @@
               </div>
 
               <!-- Offline TTS Voice Pack Manager (Auto-Downloadable Neural Voice Packs for Desktop/Offline) -->
-              <div class="settings-card" id="offlineTtsPackCard">
+              <div class="settings-card" id="offlineTtsPackCard" data-mcat="workspace">
                 <div class="card-header">
                   <div class="card-title-group">
                     <div class="card-icon-badge" id="cardTtsPackIcon"></div>

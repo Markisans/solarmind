@@ -1631,9 +1631,26 @@ function navigateTo(view, subTab) {
   document.getElementById("topSettingsBtn").style.display = view === "settings" ? "none" : "inline-flex";
 
   updateTopbarTitle();
-  if (view === "settings") populateSettingsPage();
+  if (view === "settings") {
+    populateSettingsPage();
+    if (typeof syncMobileSettingsView === "function") {
+      syncMobileSettingsView(subTab || null);
+    }
+  } else if (typeof resetMobileSettingsClasses === "function") {
+    resetMobileSettingsClasses();
+  }
   if (view === "guide") renderGuidePage();
   if (view === "chat") renderChat();
+}
+
+function handleTopBackAction() {
+  if (state.view === "settings" && window.innerWidth <= 820 && document.body.classList.contains("mobile-settings-detail")) {
+    if (typeof closeMobileSettingsDetail === "function") {
+      closeMobileSettingsDetail();
+      return;
+    }
+  }
+  navigateTo("chat");
 }
 
 function switchSettingsTab(tab) {

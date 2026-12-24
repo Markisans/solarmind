@@ -351,10 +351,232 @@ function setupVisualViewportSync() {
   window.addEventListener("resize", function() {
     baseH = window.innerHeight || baseH;
     sync();
-    if (window.innerWidth > 820 && _portaledSheets.length > 0) closeAllMenus();
-    else closeHistoryItemMenuOnly();
+    if (window.innerWidth > 820) {
+      if (_portaledSheets.length > 0) closeAllMenus();
+      resetMobileSettingsClasses();
+    } else {
+      closeHistoryItemMenuOnly();
+      if (state.view === "settings" && !document.body.classList.contains("mobile-settings-hub") && !document.body.classList.contains("mobile-settings-detail")) {
+        syncMobileSettingsView(null);
+      }
+    }
   });
   sync();
+}
+
+/* ============================================================================
+   MOBILE GEMINI-STYLE GROUPED SETTINGS HUB (<= 820px ONLY)
+   Desktop (>= 821px) keeps the original 6-tab Settings layout untouched.
+   ============================================================================ */
+var _mobileSettingsSection = null;
+
+function getMobileSettingsMenuItems() {
+  var isEn = state.lang === "en";
+  return [
+    {
+      group: isEn ? "General & Account" : "Umum & Akun",
+      items: [
+        {
+          id: "appearance",
+          tab: "appearance",
+          icon: ICONS.palette,
+          title: t("tabAppearance") || "Tampilan",
+          sub: isEn ? "Theme colors, surface style & text scale" : "Tema warna, gaya permukaan & ukuran teks"
+        },
+        {
+          id: "account",
+          tab: "account",
+          icon: ICONS.user,
+          title: t("tabAccount") || "Akun",
+          sub: isEn ? "Profile, password, recovery code & passkey" : "Profil, kata sandi, kode pemulihan & keamanan"
+        },
+        {
+          id: "usage",
+          tab: "usage",
+          icon: ICONS.barChart,
+          title: t("tabUsage") || "Batas Penggunaan",
+          sub: isEn ? "Daily quota, token stats & reset schedule" : "Kuota harian, statistik token & jadwal reset"
+        }
+      ]
+    },
+    {
+      group: isEn ? "Intelligence & Workspace" : "Kecerdasan & Workspace",
+      items: [
+        {
+          id: "ai",
+          tab: "ai",
+          icon: ICONS.brain,
+          title: t("tabAi") || "Otak & Preset AI",
+          sub: isEn ? "Memory, personalization, prompts & AI team" : "Memori, personalisasi, preset & tim model AI"
+        },
+        {
+          id: "workspace",
+          tab: "appearance",
+          icon: ICONS.layers,
+          title: t("settingsTitle") || "Pengaturan Workspace",
+          sub: isEn ? "Sidebar folders, offline TTS voices & setup guide" : "Folder proyek, suara TTS offline & panduan"
+        }
+      ]
+    },
+    {
+      group: isEn ? "Connections & Data" : "Koneksi & Data",
+      items: [
+        {
+          id: "security",
+          tab: "security",
+          icon: ICONS.key,
+          title: t("tabSecurity") || "Koneksi",
+          sub: isEn ? "Multi-account API keys, model health & cooldown" : "API key multi-akun, kesehatan & cooldown model"
+        },
+        {
+          id: "data",
+          tab: "data",
+          icon: ICONS.db,
+          title: t("tabData") || "Data",
+          sub: isEn ? "JSON backup, restore & Cloudflare D1 sync" : "Cadangan JSON, restore & sinkronisasi D1"
+        }
+      ]
+    }
+  ];
+}
+
+function renderMobileSettingsHub() {
+  var hub = document.getElementById("mobileSettingsHub");
+  if (!hub) return;
+  var isEn = state.lang === "en";
+  var chev = '<svg class="ico ico-sm msh-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+
+  var user = state.authUser;
+  var accountHtml = "";
+  if (user && (user.name || user.email)) {
+    var init = String(user.name || user.email || "U").trim().charAt(0).toUpperCase();
+    var roleBadge = user.role === "admin" ? '<span class="msh-role-badge">ADMIN</span>' : "";
+    accountHtml =
+      '<button type="button" class="msh-profile-card" onclick="openMobileSettingsSection(\'account\')">'
+      + '<span class="msh-avatar">' + escapeHtml(init) + '</span>'
+      + '<span class="msh-profile-info">'
+      +   '<span class="msh-profile-name">' + escapeHtml(user.name || "Pengguna") + roleBadge + '</span>'
+      +   '<span class="msh-profile-email">' + escapeHtml(user.email || "") + '</span>'
+      + '</span>'
+      + chev
+      + '</button>';
+  }
+
+  var groups = getMobileSettingsMenuItems();
+  var html =
+    '<div class="msh-header">'
+    + '<h1>' + escapeHtml(t("settingsNav") || "Pengaturan") + '</h1>'
+    + '<p>' + escapeHtml(t("settingsSub") || "Tersinkron otomatis lintas perangkat via Cloudflare D1.") + '</p>'
+    + '</div>'
+    + accountHtml;
+
+  for (var g = 0; g < groups.length; g++) {
+    var grp = groups[g];
+    html += '<div class="msh-group">';
+    html += '<div class="msh-group-label">' + escapeHtml(grp.group) + '</div>';
+    html += '<div class="msh-list">';
+    for (var i = 0; i < grp.items.length; i++) {
+      var it = grp.items[i];
+      html +=
+        '<button type="button" class="msh-row" onclick="openMobileSettingsSection(\'' + it.id + '\')">'
+        + '<span class="msh-ico">' + it.icon + '</span>'
+        + '<span class="msh-text">'
+        +   '<span class="msh-title">' + escapeHtml(it.title) + '</span>'
+        +   '<span class="msh-sub">' + escapeHtml(it.sub) + '</span>'
+        + '</span>'
+        + chev
+        + '</button>';
+    }
+    html += '</div></div>';
+  }
+
+  html +=
+    '<div class="msh-group">'
+    + '<div class="msh-list">'
+    + '<button type="button" class="msh-row" onclick="navigateTo(\'guide\')">'
+    +   '<span class="msh-ico">' + ICONS.book + '</span>'
+    +   '<span class="msh-text">'
+    +     '<span class="msh-title">' + escapeHtml(t("guideNav") || "Panduan Setup API Key") + '</span>'
+    +     '<span class="msh-sub">' + escapeHtml(isEn ? "Step-by-step free API key setup" : "Langkah mudah pasang API key gratis") + '</span>'
+    +   '</span>'
+    +   chev
+    + '</button>'
+    + '</div></div>';
+
+  hub.innerHTML = html;
+}
+
+function openMobileSettingsSection(sectionId) {
+  if (window.innerWidth > 820) {
+    switchSettingsTab(sectionId === "workspace" ? "appearance" : sectionId);
+    return;
+  }
+  _mobileSettingsSection = sectionId || "appearance";
+  var tabTarget = _mobileSettingsSection === "workspace" ? "appearance" : _mobileSettingsSection;
+  switchSettingsTab(tabTarget);
+
+  document.body.classList.remove("mobile-settings-hub");
+  document.body.classList.add("mobile-settings-detail");
+  document.body.setAttribute("data-mobile-settings-sec", _mobileSettingsSection);
+
+  var subHead = document.getElementById("mobileSettingsSubHeader");
+  var subTitle = document.getElementById("mobileSettingsSubTitle");
+  var backIco = document.getElementById("mobileSubBackIcon");
+  if (backIco && typeof ICONS !== "undefined") backIco.innerHTML = ICONS.back;
+
+  var groups = getMobileSettingsMenuItems();
+  var foundTitle = t("settingsNav") || "Pengaturan";
+  for (var g = 0; g < groups.length; g++) {
+    for (var i = 0; i < groups[g].items.length; i++) {
+      if (groups[g].items[i].id === _mobileSettingsSection) {
+        foundTitle = groups[g].items[i].title;
+        break;
+      }
+    }
+  }
+  if (subTitle) subTitle.textContent = foundTitle;
+  if (subHead) subHead.style.display = "flex";
+
+  var scrollEl = document.querySelector("#viewSettings .page-scroll");
+  if (scrollEl) scrollEl.scrollTop = 0;
+  triggerMobileHaptic("light");
+}
+
+function closeMobileSettingsDetail() {
+  _mobileSettingsSection = null;
+  document.body.classList.remove("mobile-settings-detail");
+  document.body.removeAttribute("data-mobile-settings-sec");
+  var subHead = document.getElementById("mobileSettingsSubHeader");
+  if (subHead) subHead.style.display = "none";
+
+  if (window.innerWidth <= 820 && state.view === "settings") {
+    renderMobileSettingsHub();
+    document.body.classList.add("mobile-settings-hub");
+    var scrollEl = document.querySelector("#viewSettings .page-scroll");
+    if (scrollEl) scrollEl.scrollTop = 0;
+  }
+  triggerMobileHaptic("light");
+}
+
+function syncMobileSettingsView(directSubTab) {
+  if (window.innerWidth > 820) {
+    resetMobileSettingsClasses();
+    return;
+  }
+  renderMobileSettingsHub();
+  if (directSubTab) {
+    openMobileSettingsSection(directSubTab);
+  } else {
+    closeMobileSettingsDetail();
+  }
+}
+
+function resetMobileSettingsClasses() {
+  _mobileSettingsSection = null;
+  document.body.classList.remove("mobile-settings-hub", "mobile-settings-detail");
+  document.body.removeAttribute("data-mobile-settings-sec");
+  var subHead = document.getElementById("mobileSettingsSubHeader");
+  if (subHead) subHead.style.display = "none";
 }
 
 function toggleTopMoreMenu(e) {

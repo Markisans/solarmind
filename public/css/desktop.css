@@ -183,7 +183,9 @@ html[data-surface="glass"] .preview-head {
 /* Desktop explicit visibility guards (ensures mobile-only controls never appear on Desktop) */
 .mobile-top-mode-wrap,
 .mobile-tools-btn,
-.mobile-only-btn {
+.mobile-only-btn,
+.mobile-settings-hub,
+.mobile-settings-subhead {
   display: none !important;
 }
 
