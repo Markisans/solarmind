@@ -245,26 +245,62 @@ html[data-surface="glass"] .preview-head {
 .sidebar {
   overscroll-behavior: contain;
 }
+.chat-scroll {
+  padding: 24px 24px 36px;
+}
+.topbar {
+  height: 56px;
+  padding: 0 14px;
+  gap: 10px;
+}
+.topbar-left {
+  gap: 8px;
+}
+.topbar-right {
+  gap: 6px;
+}
+.topbar-title {
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.btn-folder-pill,
+.btn-memory-pill,
+.btn-usage-pill {
+  min-height: 34px;
+  border-radius: 10px;
+}
+.btn-usage-pill {
+  border-radius: 999px;
+}
+html[data-surface="glass"] .ai-content-col {
+  padding: 16px 20px;
+  border-radius: 18px;
+}
 .msg-user-bubble {
-  border-radius: 18px 18px 4px 18px;
+  border-radius: 20px 20px 6px 20px;
 }
 html[dir="rtl"] .msg-user-bubble {
-  border-radius: 18px 18px 18px 4px;
+  border-radius: 20px 20px 20px 6px;
+}
+.composer-wrap {
+  padding: 8px 20px 14px;
 }
 .composer-box {
+  padding: 12px 14px 10px 16px;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 .composer-box:focus-within {
   border-color: var(--accent-border);
-  box-shadow: var(--shadow-sm), 0 0 0 2px var(--accent-soft);
+  box-shadow: var(--shadow-sm), 0 0 0 3px var(--accent-soft);
 }
 .btn:active:not(:disabled),
 .btn-icon:active:not(:disabled),
 .send-btn-round:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 .starter-card {
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 .starter-card:hover {
   transform: translateY(-2px);
@@ -273,6 +309,9 @@ html[dir="rtl"] .msg-user-bubble {
 }
 .history-item-menu {
   animation: popFadeIn 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#viewSettings .settings-card {
+  padding: 18px 20px;
 }
 @media (prefers-reduced-motion: reduce) {
   .starter-card,

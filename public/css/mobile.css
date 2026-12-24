@@ -70,9 +70,20 @@ button, a, .btn, .btn-icon, .dd-item, .mode-opt, .cselect-opt,
 .h-act { width: 36px; height: 36px; }
 
 .chat-scroll {
-  padding: 12px 12px 24px;
+  padding: 14px 12px 26px;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
+}
+.chat-thread {
+  gap: 20px;
+}
+.ai-final-body {
+  font-size: 15px;
+  line-height: 1.66;
+}
+html[data-surface="glass"] .ai-content-col {
+  padding: 13px 15px;
+  border-radius: 16px;
 }
 .page-scroll {
   padding: 12px 12px calc(28px + env(safe-area-inset-bottom));
@@ -633,6 +644,10 @@ html[data-surface="glass"][data-theme="light"] .settings-card {
   border-radius: 11px !important;
 }
 
+.sidebar-account-chip {
+  padding: 8px 10px;
+  border-radius: 12px;
+}
 /* 3. Clean Non-Overflowing Mobile Sidebar Footer Icon Dock */
 .sidebar-footer {
   padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
