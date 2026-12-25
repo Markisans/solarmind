@@ -26,7 +26,7 @@
         var th = (saved === "dark" || saved === "light") ? saved : sys;
         document.documentElement.setAttribute("data-theme", th);
         var surf = localStorage.getItem("sm75_surface") || "solid";
-        if (["solid", "glass", "oled", "nordic"].indexOf(surf) === -1) surf = "solid";
+        if (["solid", "glass", "oled", "nordic", "aurora", "studio"].indexOf(surf) === -1) surf = "solid";
         document.documentElement.setAttribute("data-surface", surf);
         var gMesh = localStorage.getItem("sm75_glass_mesh") !== "0";
         document.documentElement.setAttribute("data-glass-mesh", gMesh ? "1" : "0");
@@ -36,7 +36,9 @@
         if (!Number.isFinite(gBlur) || gBlur < 6 || gBlur > 24) gBlur = 16;
         document.documentElement.style.setProperty("--glass-blur", gBlur + "px");
         var mt = document.getElementById("metaThemeColor");
-        var mtColor = th === "dark" ? (surf === "oled" ? "#000000" : (surf === "nordic" ? "#181715" : "#0d1016")) : (surf === "nordic" ? "#f6f4ee" : "#ffffff");
+        var mtColor = th === "dark"
+          ? (surf === "oled" ? "#000000" : (surf === "nordic" ? "#181715" : (surf === "aurora" ? "#090b16" : (surf === "studio" ? "#161618" : "#0d1016"))))
+          : (surf === "nordic" ? "#f6f4ee" : (surf === "aurora" ? "#f5f4ff" : (surf === "studio" ? "#fafafa" : "#ffffff")));
         if (mt) mt.setAttribute("content", mtColor);
         var lang = localStorage.getItem("sm2_lang") || "id";
         document.documentElement.lang = lang;
@@ -44,9 +46,9 @@
       } catch(_) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/base.css?v=7.7.4" />
-  <link rel="stylesheet" href="/css/desktop.css?v=7.7.4" media="(min-width: 821px)" />
-  <link rel="stylesheet" href="/css/mobile.css?v=7.7.4" media="(max-width: 820px)" />
+  <link rel="stylesheet" href="/css/base.css?v=7.7.5" />
+  <link rel="stylesheet" href="/css/desktop.css?v=7.7.5" media="(min-width: 821px)" />
+  <link rel="stylesheet" href="/css/mobile.css?v=7.7.5" media="(max-width: 820.98px)" />
 </head>
 <body>
   <div id="appShell" class="app-shell">
@@ -1344,9 +1346,9 @@
     <button type="button" id="toastCloseBtn" class="toast-close-btn" onclick="hideToast()" aria-label="Tutup notifikasi"></button>
   </div>
 
-  <script defer src="/app.js?v=7.7.4"></script>
-  <script defer src="/js/ui-desktop.js?v=7.7.4"></script>
-  <script defer src="/js/ui-mobile.js?v=7.7.4"></script>
-  <script defer src="/v71-modules.js?v=7.7.4"></script>
+  <script defer src="/app.js?v=7.7.5"></script>
+  <script defer src="/js/ui-desktop.js?v=7.7.5"></script>
+  <script defer src="/js/ui-mobile.js?v=7.7.5"></script>
+  <script defer src="/v71-modules.js?v=7.7.5"></script>
 </body>
 </html>

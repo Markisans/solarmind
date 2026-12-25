@@ -231,7 +231,8 @@ async function handleApiRequest(request, env, url) {
     if (url.pathname === "/api/auth/profile" && request.method === "PUT") {
       if (!env.DB || !authState.user) return jsonRes({ error: "UNAUTHORIZED", message: "Belum login." }, 401);
       try {
-        const body = await request.json();
+        const body = await request.json().catch(() => null);
+        if (!body || typeof body !== "object") return jsonRes({ error: "INVALID_JSON", message: "Format JSON tidak valid." }, 400);
         const newName = String(body.name || "").trim().slice(0, 60);
         await env.DB.prepare("UPDATE users SET name = ?, updated_at = ? WHERE id = ?")
           .bind(newName, Date.now(), authState.user.id).run();
@@ -995,7 +996,8 @@ async function handleApiRequest(request, env, url) {
     if (url.pathname === "/api/user-memory" && request.method === "POST") {
       if (!env.DB) return jsonRes({ error: "DB_NOT_CONFIGURED", message: "Database D1 diperlukan untuk menyimpan Memori User." }, 503);
       try {
-        const body = await request.json();
+        const body = await request.json().catch(() => null);
+        if (!body || typeof body !== "object") return jsonRes({ error: "INVALID_JSON", message: "Format JSON tidak valid." }, 400);
         const fact = String(body.fact || "").trim().slice(0, 260);
         const category = String(body.category || "preferensi").trim().slice(0, 24) || "preferensi";
         const source = body.source === "auto" ? "auto" : "manual";
@@ -2901,7 +2903,7 @@ async function handleAuthChangePassword(request, db, user, currentTokenHash = ""
       await recordAuthFailure(lock.ip, lock.failCount, db);
       return jsonRes({ error: "WRONG_PASSWORD", message: "Kata sandi saat ini tidak sesuai." }, 403);
     }
-    await clearAuthFailures(lock.ip, db);
+    await clearAuthFailure(lock.ip, db);
     const newSalt = randomHex(16);
     const newHash = await hashPasswordPbkdf2(newPwd, newSalt);
     const stmts = [
@@ -2933,7 +2935,7 @@ async function handleAuthRegenerateRecovery(request, db, user) {
       await recordAuthFailure(lock.ip, lock.failCount, db);
       return jsonRes({ error: "WRONG_PASSWORD", message: "Kata sandi tidak sesuai." }, 403);
     }
-    await clearAuthFailures(lock.ip, db);
+    await clearAuthFailure(lock.ip, db);
     const recoveryCode = generateRecoveryCode();
     const recHash = await sha256Hex("sm7_rec:" + recoveryCode);
     await db.prepare("UPDATE users SET recovery_code_hash = ?, updated_at = ? WHERE id = ?")
@@ -3357,7 +3359,8 @@ async function handleDbRoutes(request, url, db, userId, userObj) {
       return jsonRes({ settings });
     }
     if (method === "PUT") {
-      const body = await request.json();
+      const body = await request.json().catch(() => null);
+      if (!body || typeof body !== "object") return jsonRes({ error: "INVALID_JSON", message: "Format JSON tidak valid." }, 400);
       const rawScale = Number(body.uiScale);
       const safeScale = Number.isFinite(rawScale) ? Math.max(90, Math.min(120, Math.round(rawScale))) : 100;
       const safeConfig = {
@@ -3368,7 +3371,7 @@ async function handleDbRoutes(request, url, db, userId, userObj) {
         temperature: clampTemp(body.temperature, 0.5),
         reasoningEffort: VALID_REASONING.includes(body.reasoningEffort) ? body.reasoningEffort : "medium",
         theme: body.theme === "light" ? "light" : "dark",
-        surfaceStyle: ["solid", "glass", "oled", "nordic"].includes(body.surfaceStyle) ? body.surfaceStyle : "solid",
+        surfaceStyle: ["solid", "glass", "oled", "nordic", "aurora", "studio"].includes(body.surfaceStyle) ? body.surfaceStyle : "solid",
         glassBlur: Number.isFinite(Number(body.glassBlur)) ? Math.max(6, Math.min(24, Math.round(Number(body.glassBlur)))) : 16,
         glassMesh: typeof body.glassMesh === "boolean" ? body.glassMesh : true,
         reduceTransparency: typeof body.reduceTransparency === "boolean" ? body.reduceTransparency : false,
@@ -5442,7 +5445,7 @@ async function handleAuthVerifyPassword(request, db, user) {
       await recordAuthFailure(lock.ip, lock.failCount, db);
       return jsonRes({ error: "WRONG_PASSWORD", message: "Kata sandi tidak sesuai." }, 403);
     }
-    await clearAuthFailures(lock.ip, db);
+    await clearAuthFailure(lock.ip, db);
     return jsonRes({ ok: true, verified: true });
   } catch (err) {
     return jsonRes({ error: "VERIFY_ERROR", message: err.message || "Gagal memverifikasi kata sandi." }, 500);

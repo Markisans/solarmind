@@ -2774,7 +2774,11 @@ async function toggleSpeakTurn(turnIdx) {
       surfOledName: "OLED Obsidian",
       surfOledDesc: "Hitam pekat hemat daya",
       surfNordicName: "Nordic Paper",
-      surfNordicDesc: "Matte hangat ramah mata"
+      surfNordicDesc: "Matte hangat ramah mata",
+      surfAuroraName: "Aurora Dusk",
+      surfAuroraDesc: "Gradien aurora atmosferik",
+      surfStudioName: "Graphite Studio",
+      surfStudioDesc: "Minimalis presisi netral"
     },
     en: {
       surfaceStyleLabel: "Theme Surface Style",
@@ -2789,7 +2793,11 @@ async function toggleSpeakTurn(turnIdx) {
       surfOledName: "OLED Obsidian",
       surfOledDesc: "Pitch black for OLED",
       surfNordicName: "Nordic Paper",
-      surfNordicDesc: "Warm matte editorial"
+      surfNordicDesc: "Warm matte editorial",
+      surfAuroraName: "Aurora Dusk",
+      surfAuroraDesc: "Luminous atmospheric glow",
+      surfStudioName: "Graphite Studio",
+      surfStudioDesc: "Neutral precision minimal"
     },
     es: {
       surfaceStyleLabel: "Estilo de Superficie",
@@ -2800,7 +2808,9 @@ async function toggleSpeakTurn(turnIdx) {
       surfSolidName: "Sólido", surfSolidDesc: "Limpio y nítido",
       surfGlassName: "Liquid Glass", surfGlassDesc: "Cristal esmerilado + mesh",
       surfOledName: "OLED Obsidian", surfOledDesc: "Negro puro OLED",
-      surfNordicName: "Nordic Paper", surfNordicDesc: "Mate cálido de lectura"
+      surfNordicName: "Nordic Paper", surfNordicDesc: "Mate cálido de lectura",
+      surfAuroraName: "Aurora Dusk", surfAuroraDesc: "Brillo aurora atmosférico",
+      surfStudioName: "Graphite Studio", surfStudioDesc: "Minimalismo neutro"
     },
     ar: {
       surfaceStyleLabel: "نمط سطح الواجهة",
@@ -2811,7 +2821,9 @@ async function toggleSpeakTurn(turnIdx) {
       surfSolidName: "صلب", surfSolidDesc: "نظيف وواضح (افتراضي)",
       surfGlassName: "زجاج سائل", surfGlassDesc: "زجاج ضبابي وخلفية ناعمة",
       surfOledName: "OLED أسود", surfOledDesc: "أسود داكن لشاشات OLED",
-      surfNordicName: "ورق نورديك", surfNordicDesc: "مطفأ دافئ ومريح للعين"
+      surfNordicName: "ورق نورديك", surfNordicDesc: "مطفأ دافئ ومريح للعين",
+      surfAuroraName: "أورورا داسك", surfAuroraDesc: "تدرج شفقي مضيء وناعم",
+      surfStudioName: "غرافيت ستوديو", surfStudioDesc: "بسيط محايد للتركيز"
     },
     zh: {
       surfaceStyleLabel: "界面材质风格",
@@ -2822,7 +2834,9 @@ async function toggleSpeakTurn(turnIdx) {
       surfSolidName: "标准纯色", surfSolidDesc: "清爽利落（默认）",
       surfGlassName: "液态玻璃", surfGlassDesc: "磨砂玻璃 + 渐变背景",
       surfOledName: "OLED 纯黑", surfOledDesc: "极致纯黑护眼省电",
-      surfNordicName: "北欧纸感", surfNordicDesc: "柔和哑光舒适阅读"
+      surfNordicName: "北欧纸感", surfNordicDesc: "柔和哑光舒适阅读",
+      surfAuroraName: "极光暮色", surfAuroraDesc: "深邃极光氛围渐变",
+      surfStudioName: "石墨工作室", surfStudioDesc: "中性极简专注编码"
     },
     ja: {
       surfaceStyleLabel: "テーマサーフェススタイル",
@@ -2833,7 +2847,9 @@ async function toggleSpeakTurn(turnIdx) {
       surfSolidName: "ソリッド", surfSolidDesc: "標準・クリア",
       surfGlassName: "リキッドグラス", surfGlassDesc: "すりガラス + グラデ背景",
       surfOledName: "OLED漆黒", surfOledDesc: "純黒・高コントラスト",
-      surfNordicName: "ノルディック", surfNordicDesc: "温かみのあるマット調"
+      surfNordicName: "ノルディック", surfNordicDesc: "温かみのあるマット調",
+      surfAuroraName: "オーロラダスク", surfAuroraDesc: "幻想的な極光グラデ",
+      surfStudioName: "グラファイト", surfStudioDesc: "無彩色ミニマル設計"
     },
     fr: {
       surfaceStyleLabel: "Style de Surface",
@@ -2844,7 +2860,9 @@ async function toggleSpeakTurn(turnIdx) {
       surfSolidName: "Solide", surfSolidDesc: "Net et classique",
       surfGlassName: "Liquid Glass", surfGlassDesc: "Verre dépoli + mesh",
       surfOledName: "OLED Obsidian", surfOledDesc: "Noir pur OLED",
-      surfNordicName: "Nordic Paper", surfNordicDesc: "Mat doux et chaleureux"
+      surfNordicName: "Nordic Paper", surfNordicDesc: "Mat doux et chaleureux",
+      surfAuroraName: "Aurora Dusk", surfAuroraDesc: "Lueur boréale douce",
+      surfStudioName: "Graphite Studio", surfStudioDesc: "Minimalisme neutre"
     },
     de: {
       surfaceStyleLabel: "Oberflächenstil",
@@ -2855,7 +2873,9 @@ async function toggleSpeakTurn(turnIdx) {
       surfSolidName: "Solid", surfSolidDesc: "Klar & klassisch",
       surfGlassName: "Liquid Glass", surfGlassDesc: "Milchglas + Mesh",
       surfOledName: "OLED Obsidian", surfOledDesc: "Tiefschwarz für OLED",
-      surfNordicName: "Nordic Paper", surfNordicDesc: "Warm & matt"
+      surfNordicName: "Nordic Paper", surfNordicDesc: "Warm & matt",
+      surfAuroraName: "Aurora Dusk", surfAuroraDesc: "Atmosphärisches Polarlicht",
+      surfStudioName: "Graphite Studio", surfStudioDesc: "Neutral & minimalistisch"
     },
     ko: {
       surfaceStyleLabel: "테마 표면 스타일",
@@ -2866,7 +2886,9 @@ async function toggleSpeakTurn(turnIdx) {
       surfSolidName: "솔리드", surfSolidDesc: "깔끔한 기본 스타일",
       surfGlassName: "리퀴드 글래스", surfGlassDesc: "반투명 유리 + 메시 배경",
       surfOledName: "OLED 옵시디언", surfOledDesc: "완전한 순흑 OLED",
-      surfNordicName: "노르딕 페이퍼", surfNordicDesc: "눈이 편한 따뜻한 매트"
+      surfNordicName: "노르딕 페이퍼", surfNordicDesc: "눈이 편한 따뜻한 매트",
+      surfAuroraName: "오로라 더스크", surfAuroraDesc: "은은한 극광 그라데이션",
+      surfStudioName: "그래파이트", surfStudioDesc: "무채색 미니멀 스튜디오"
     }
   };
   for (var lc in packs) {
@@ -2874,15 +2896,19 @@ async function toggleSpeakTurn(turnIdx) {
   }
 })();
 
+var VALID_SURFACE_STYLES = ["solid", "glass", "oled", "nordic", "aurora", "studio"];
+
 var SURFACE_STYLES_META = [
   { id: "solid", nameKey: "surfSolidName", descKey: "surfSolidDesc", thumbCls: "sp-solid" },
   { id: "glass", nameKey: "surfGlassName", descKey: "surfGlassDesc", thumbCls: "sp-glass" },
   { id: "oled", nameKey: "surfOledName", descKey: "surfOledDesc", thumbCls: "sp-oled" },
-  { id: "nordic", nameKey: "surfNordicName", descKey: "surfNordicDesc", thumbCls: "sp-nordic" }
+  { id: "nordic", nameKey: "surfNordicName", descKey: "surfNordicDesc", thumbCls: "sp-nordic" },
+  { id: "aurora", nameKey: "surfAuroraName", descKey: "surfAuroraDesc", thumbCls: "sp-aurora" },
+  { id: "studio", nameKey: "surfStudioName", descKey: "surfStudioDesc", thumbCls: "sp-studio" }
 ];
 
 function applySurfaceStyle() {
-  var surf = ["solid", "glass", "oled", "nordic"].indexOf(state.surfaceStyle) !== -1 ? state.surfaceStyle : "solid";
+  var surf = VALID_SURFACE_STYLES.indexOf(state.surfaceStyle) !== -1 ? state.surfaceStyle : "solid";
   state.surfaceStyle = surf;
   var blurPx = Math.max(6, Math.min(24, Math.round(Number(state.glassBlur) || 16)));
   state.glassBlur = blurPx;
@@ -2896,8 +2922,8 @@ function applySurfaceStyle() {
   var mtc = document.getElementById("metaThemeColor");
   if (mtc) {
     var bg = state.theme === "dark"
-      ? (surf === "oled" ? "#000000" : (surf === "nordic" ? "#181715" : "#0d1016"))
-      : (surf === "nordic" ? "#f6f4ee" : "#ffffff");
+      ? (surf === "oled" ? "#000000" : (surf === "nordic" ? "#181715" : (surf === "aurora" ? "#090b16" : (surf === "studio" ? "#161618" : "#0d1016"))))
+      : (surf === "nordic" ? "#f6f4ee" : (surf === "aurora" ? "#f5f4ff" : (surf === "studio" ? "#fafafa" : "#ffffff")));
     mtc.setAttribute("content", bg);
   }
 }
@@ -2936,7 +2962,7 @@ function syncSurfaceControlsUI() {
 }
 
 function setSurfaceStyle(styleId) {
-  if (["solid", "glass", "oled", "nordic"].indexOf(styleId) === -1) styleId = "solid";
+  if (VALID_SURFACE_STYLES.indexOf(styleId) === -1) styleId = "solid";
   state.surfaceStyle = styleId;
   // Helpful default pairing: OLED Obsidian feels best in Dark, Nordic Paper shines in Light (user can freely toggle Dark/Light anytime!)
   if (styleId === "oled" && state.theme !== "dark") {
@@ -2959,7 +2985,7 @@ function setSurfaceStyle(styleId) {
 }
 
 function cycleSurfaceStyle() {
-  var order = ["solid", "glass", "oled", "nordic"];
+  var order = VALID_SURFACE_STYLES;
   var next = order[(order.indexOf(state.surfaceStyle) + 1) % order.length];
   setSurfaceStyle(next);
   localStorage.setItem("sm75_surface", state.surfaceStyle);

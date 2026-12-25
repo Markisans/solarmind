@@ -1,4 +1,4 @@
-const CACHE_NAME = "solarmind-shell-v7.7.4";
+const CACHE_NAME = "solarmind-shell-v7.7.5";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -36,8 +36,17 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
+  const isShell = req.mode === "navigate"
+    || url.pathname === "/"
+    || url.pathname === "/index.html"
+    || url.pathname.startsWith("/css/")
+    || url.pathname.startsWith("/js/")
+    || url.pathname === "/app.js"
+    || url.pathname === "/v71-modules.js"
+    || url.pathname === "/manifest.json";
+
   event.respondWith(
-    fetch(req)
+    fetch(isShell ? new Request(req, { cache: "no-cache" }) : req)
       .then((resp) => {
         if (resp && resp.ok && resp.type === "basic") {
           const clone = resp.clone();

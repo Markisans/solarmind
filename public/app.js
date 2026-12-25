@@ -700,7 +700,7 @@ var state = {
   lang: localStorage.getItem("sm2_lang") || "id",
   themeExplicit: localStorage.getItem("sm2_theme") === "dark" || localStorage.getItem("sm2_theme") === "light",
   theme: localStorage.getItem("sm2_theme") || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
-  surfaceStyle: (["solid", "glass", "oled", "nordic"].indexOf(localStorage.getItem("sm75_surface")) !== -1 ? localStorage.getItem("sm75_surface") : "solid"),
+  surfaceStyle: (["solid", "glass", "oled", "nordic", "aurora", "studio"].indexOf(localStorage.getItem("sm75_surface")) !== -1 ? localStorage.getItem("sm75_surface") : "solid"),
   glassBlur: (function() { var b = Number(localStorage.getItem("sm75_glass_blur")); return (Number.isFinite(b) && b >= 6 && b <= 24) ? b : 16; })(),
   glassMesh: localStorage.getItem("sm75_glass_mesh") !== "0",
   reduceTransparency: localStorage.getItem("sm75_reduce_trans") === "1",
@@ -1056,7 +1056,13 @@ function applyTheme() {
   }
   if (state.themeExplicit) localStorage.setItem("sm2_theme", state.theme);
   var mtc = document.getElementById("metaThemeColor");
-  if (mtc) { var sf = state.surfaceStyle || "solid"; mtc.setAttribute("content", state.theme === "dark" ? (sf === "oled" ? "#000000" : (sf === "nordic" ? "#181715" : "#0d1016")) : (sf === "nordic" ? "#f6f4ee" : "#ffffff")); }
+  if (mtc) {
+    var sf = state.surfaceStyle || "solid";
+    var bgC = state.theme === "dark"
+      ? (sf === "oled" ? "#000000" : (sf === "nordic" ? "#181715" : (sf === "aurora" ? "#090b16" : (sf === "studio" ? "#161618" : "#0d1016"))))
+      : (sf === "nordic" ? "#f6f4ee" : (sf === "aurora" ? "#f5f4ff" : (sf === "studio" ? "#fafafa" : "#ffffff")));
+    mtc.setAttribute("content", bgC);
+  }
   applyThemeColors();
   if (state.view === "chat" && state.mermaidRegistry.length > 0) {
     renderPendingMermaid();
@@ -1632,7 +1638,7 @@ function navigateTo(view, subTab) {
 
   updateTopbarTitle();
   if (view === "settings") {
-    populateSettingsPage();
+    try { populateSettingsPage(); } catch (err) { console.error("populateSettingsPage:", err); }
     if (typeof syncMobileSettingsView === "function") {
       syncMobileSettingsView(subTab || null);
     }
@@ -2843,7 +2849,7 @@ async function loadFromStorage() {
         if (cfg.synthProv) state.synthProv = VALID_PROVIDERS.indexOf(cfg.synthProv) !== -1 ? cfg.synthProv : "auto";
         if (cfg.synthModel) state.synthModel = cfg.synthModel;
         if (typeof cfg.systemPrompt === "string") state.systemPrompt = cfg.systemPrompt;
-        if (cfg.surfaceStyle && ["solid", "glass", "oled", "nordic"].indexOf(cfg.surfaceStyle) !== -1) { state.surfaceStyle = cfg.surfaceStyle; }
+        if (cfg.surfaceStyle && ["solid", "glass", "oled", "nordic", "aurora", "studio"].indexOf(cfg.surfaceStyle) !== -1) { state.surfaceStyle = cfg.surfaceStyle; }
         if (typeof cfg.glassBlur === "number" && Number.isFinite(cfg.glassBlur)) { state.glassBlur = Math.max(6, Math.min(24, Math.round(cfg.glassBlur))); }
         if (typeof cfg.glassMesh === "boolean") { state.glassMesh = cfg.glassMesh; }
         if (typeof cfg.reduceTransparency === "boolean") { state.reduceTransparency = cfg.reduceTransparency; }
@@ -9262,7 +9268,7 @@ function buildHoloUsageRingSvg(pctRemaining) {
 
 function setButtonLoading(btnOrId, isLoading) {
   var btn = typeof btnOrId === "string" ? document.getElementById(btnOrId) : btnOrId;
-  if (!btn) return;
+  if (!btn || !btn.dataset) return;
   if (isLoading) {
     if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
     btn.disabled = true;
