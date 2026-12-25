@@ -4,7 +4,7 @@
 
 **Workspace Multi-AI Terpadu di Cloudflare Workers & D1 — Satu Prompt, Diolah Bersama 3+ Model AI**
 
-![Version](https://img.shields.io/badge/version-7.7.2-10b981?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-7.8.2-10b981?style=for-the-badge)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
 ![PWA Ready](https://img.shields.io/badge/PWA-Ready-0d9488?style=for-the-badge)
 ![Zero Dependencies](https://img.shields.io/badge/Frontend-Vanilla%20JS-3b82f6?style=for-the-badge)
@@ -265,6 +265,11 @@ Setiap platform mendukung hingga **10 API key** dari akun berbeda dengan urutan 
 
 ## Riwayat Pembaruan (Changelog)
 
+- **v7.8.2 (Perbaikan Total Code Studio — Logika, Pipeline AI, Live Preview & UI Desktop/Mobile):**
+  - **Fix Pipeline Sintesis & Peer-Review:** Menyelaraskan kontrak payload `/api/peer-review` (`provider`, `model`, `reviewerIdx`, `drafts[].usedModel`, baca `prData.text`) dan `/api/synthesize` (menambahkan `prompt` wajib, `drafts[].provider/usedModel`, `critiques[].reviewerModel`, dan `images`) sehingga sintesis multi-model & verifikasi silang berjalan penuh tanpa gagal HTTP 400 fallback.
+  - **Fix Live Preview & Ekstraksi File:** Menambahkan `openDirectWebPreview()` & integrasi `openWebPreview()` dari Code Studio lengkap dengan penetralan `<link>`/`<script>` lokal agar bebas error 404, 3 tab editor (`index.html`/`style.css`/`script.js`), serta kembali otomatis ke Code Studio saat preview ditutup (plus *Fix Error with AI* langsung masuk mode Debugging Code Studio). Ekstraksi nama file kini membaca markdown mentah sebelum sanitasi fence.
+  - **Fix Starter Cards, Streaming & Isolasi Multi-User:** Menghapus `JSON.stringify` di dalam `onclick="..."` (diganti `applyCodeStudioStarterByIdx`), memperbaiki urutan `<script defer>` agar i18n Code Studio terdaftar sebelum `init()`, menggunakan `isTransient = true` saat streaming + reset registry + render Mermaid, serta mengisolasi data proyek Code Studio per `user.id`.
+  - **Polesan UI/UX Desktop & Mobile:** Menambahkan trace model & hasil Peer-Review yang bisa dibuka/tutup, aksi per giliran (Salin, Ulangi, Hapus + konfirmasi), tombol Bersihkan Riwayat Proyek, tombol Expand/Collapse composer, dukungan `Escape` untuk modal & stop generasi, styling `<select>` adaptif & paritas penuh 6 tema permukaan (*Solid, Liquid Glass, OLED, Nordic, Aurora, Studio*), perbaikan wrapping 9 tab Pengaturan Desktop (`≤ 1280px`), penghapusan bar Simpan ganda pada sub-halaman Code Studio di Mobile, serta komposer mobile yang ringkas di atas keyboard.
 - **v7.7.2 (Konfirmasi Menyeluruh untuk Semua Aksi Hapus, Reset & Logout — Desktop & Mobile):**
   - **Dialog Konfirmasi Universal (`#confirmModal`):** Diperbarui dengan lencana ikon kontekstual (`tone-danger`, `tone-logout`, `tone-warning`), kotak pratinjau target yang akan dihapus/dikeluarkan (`#confirmDetailBox`), fokus aman otomatis ke tombol **Batal** agar tombol Enter tidak sengaja mengeksekusi penghapusan, serta tata letak ergonomis terpisah di `css/desktop.css` (dialog ringkas `424px` dengan tombol rata kanan) dan `css/mobile.css` (kartu mengambang ramah ibu jari `min-height: 44px` sejajar penuh & adaptif di layar 320px).
   - **Cakupan Penuh Tanpa `window.confirm`:** Seluruh aksi penghapusan, reset, dan keluar akun kini wajib konfirmasi — mencakup **Keluar Akun (Logout)**, **Admin Force Logout**, **Hapus API Key**, **Hapus Percakapan**, **Hapus Akun Pengguna**, **Hapus Fakta / Semua Memori Pribadi**, **Hapus Preset Kustom**, **Hapus Template Slash**, **Hapus Folder/Tag**, **Hapus Baris Worker AI**, **Hapus Lampiran Composer**, **Bersihkan Input Composer**, **Hapus Passkey Android**, **Hapus Paket Suara TTS Offline**, **Reset Default Pengaturan**, dan **Reset Semua Cooldown Model**.

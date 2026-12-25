@@ -236,13 +236,13 @@ html[data-surface="glass"] .preview-head {
   width: 15px;
   height: 15px;
 }
-@media (max-width: 1120px) {
+@media (max-width: 1280px) {
   #viewSettings .settings-tabs-bar {
     flex-wrap: wrap;
     gap: 4px;
   }
   #viewSettings .stab-btn {
-    flex: 1 1 calc(25% - 4px);
+    flex: 1 1 calc(20% - 4px);
     padding: 8px 8px;
     font-size: 12px;
   }

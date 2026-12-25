@@ -46,9 +46,9 @@
       } catch(_) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/base.css?v=7.8.1" />
-  <link rel="stylesheet" href="/css/desktop.css?v=7.8.1" media="(min-width: 821px)" />
-  <link rel="stylesheet" href="/css/mobile.css?v=7.8.1" media="(max-width: 820.98px)" />
+  <link rel="stylesheet" href="/css/base.css?v=7.8.2" />
+  <link rel="stylesheet" href="/css/desktop.css?v=7.8.2" media="(min-width: 821px)" />
+  <link rel="stylesheet" href="/css/mobile.css?v=7.8.2" media="(max-width: 820.98px)" />
 </head>
 <body>
   <div id="appShell" class="app-shell">
@@ -1155,7 +1155,7 @@
 
         <footer class="composer-wrap cs-composer-wrap">
           <div class="composer-inner">
-            <div class="composer-box cs-composer-box">
+            <div id="csComposerBox" class="composer-box cs-composer-box">
               <div id="csAttachStrip" class="attach-strip" style="display:none"></div>
 
               <div class="cs-controls-strip">
@@ -1176,11 +1176,12 @@
               <div class="composer-input-wrap">
                 <textarea
                   id="csPromptInput"
-                  rows="2"
+                  rows="1"
                   placeholder="Jelaskan kode/aplikasi yang ingin dibangun secara lengkap..."
-                  oninput="this.style.height='auto';this.style.height=Math.min(180,this.scrollHeight)+'px'"
+                  oninput="autoGrowCodeStudio(this)"
                   onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendCodeStudioPrompt();}"
                 ></textarea>
+                <button type="button" id="csExpandInputBtn" class="composer-expand-btn" onclick="toggleCodeStudioExpand()" aria-label="Perbesar / perkecil kolom input" title="Perbesar / perkecil kolom input"></button>
               </div>
 
               <div class="composer-bar">
@@ -1487,21 +1488,21 @@
   </div>
 
   <!-- CODE STUDIO NEW / EDIT PROJECT MODAL -->
-  <div id="codeProjectModal" class="modal-overlay" onclick="if(event.target===this) closeCodeProjectModal()">
+  <div id="codeProjectModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="codeProjModalTitle" onclick="if(event.target===this) closeCodeProjectModal()">
     <div class="modal-card" style="max-width:460px">
-      <h3 id="codeProjModalTitle" style="margin:0">Proyek Code Baru</h3>
+      <h3 id="codeProjModalTitle" style="margin:0" data-i18n="csModalNewTitle">Proyek Code Baru</h3>
       <div class="field">
-        <label for="codeProjNameInput">Nama Proyek</label>
+        <label for="codeProjNameInput" data-i18n="csModalNameLbl">Nama Proyek</label>
         <div class="input-modern-wrap">
           <input id="codeProjNameInput" type="text" maxlength="48" placeholder="Misal: Aplikasi Kasir Android, Dashboard SaaS..." onkeydown="if(event.key==='Enter') submitCodeProjectModal()" />
         </div>
       </div>
       <div class="field">
-        <label for="codeProjStackSelect">Target Platform / Stack</label>
+        <label for="codeProjStackSelect" data-i18n="csModalStackLbl">Target Platform / Stack</label>
         <select id="codeProjStackSelect" class="cs-native-select"></select>
       </div>
       <div class="field">
-        <label for="codeProjNotesInput">Catatan Arsitektur / Kebutuhan (Opsional)</label>
+        <label for="codeProjNotesInput" data-i18n="csModalNotesLbl">Catatan Arsitektur / Kebutuhan (Opsional)</label>
         <div class="input-modern-wrap">
           <textarea id="codeProjNotesInput" rows="3" placeholder="Misal: Offline-first SQLite, tema gelap modern, responsif desktop &amp; mobile..."></textarea>
         </div>
@@ -1520,10 +1521,10 @@
     <button type="button" id="toastCloseBtn" class="toast-close-btn" onclick="hideToast()" aria-label="Tutup notifikasi"></button>
   </div>
 
-  <script defer src="/app.js?v=7.8.1"></script>
-  <script defer src="/js/ui-desktop.js?v=7.8.1"></script>
-  <script defer src="/js/ui-mobile.js?v=7.8.1"></script>
-  <script defer src="/v71-modules.js?v=7.8.1"></script>
-  <script defer src="/js/code-studio.js?v=7.8.1"></script>
+  <script defer src="/app.js?v=7.8.2"></script>
+  <script defer src="/js/ui-desktop.js?v=7.8.2"></script>
+  <script defer src="/js/ui-mobile.js?v=7.8.2"></script>
+  <script defer src="/js/code-studio.js?v=7.8.2"></script>
+  <script defer src="/v71-modules.js?v=7.8.2"></script>
 </body>
 </html>

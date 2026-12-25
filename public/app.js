@@ -5506,10 +5506,12 @@ function composePreviewHtmlFromFiles() {
       + "</body>\n</html>";
   } else {
     if (cssRaw) {
+      doc = doc.replace(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["'](?!https?:\/\/|\/\/)[^"']+\.css[^"']*["'][^>]*>/gi, "");
       if (/<\/head>/i.test(doc)) doc = doc.replace(/<\/head>/i, "<style>\n" + cssRaw + "\n</style>\n</head>");
       else doc = "<style>\n" + cssRaw + "\n</style>\n" + doc;
     }
     if (jsRaw) {
+      doc = doc.replace(/<script\b[^>]*src=["'](?!https?:\/\/|\/\/)[^"']+\.js[^"']*["'][^>]*>\s*<\/script>/gi, "");
       if (/<\/body>/i.test(doc)) doc = doc.replace(/<\/body>/i, "<script>\n" + jsRaw + "\n<\/script>\n</body>");
       else doc = doc + "\n<script>\n" + jsRaw + "\n<\/script>";
     }
@@ -5517,10 +5519,45 @@ function composePreviewHtmlFromFiles() {
   return doc;
 }
 
+function openDirectWebPreview(htmlCode, cssCode, jsCode, fromCodeStudio) {
+  state.previewReturnView = fromCodeStudio ? "code" : "";
+  if (state.view !== "chat") {
+    navigateTo("chat", null, true);
+  }
+  state.previewFiles = {
+    html: String(htmlCode || ""),
+    css: String(cssCode || ""),
+    js: String(jsCode || "")
+  };
+  state.previewActiveFile = "html";
+
+  var htmlDoc = composePreviewHtmlFromFiles();
+  state.previewHtmlContent = htmlDoc;
+  state.previewOpen = true;
+  state.previewFullscreen = Boolean(fromCodeStudio);
+  clearPreviewConsole();
+  loadPreviewContentIntoFrame(htmlDoc);
+  renderPreviewFileTabs();
+  setPreviewTab("preview");
+  setPreviewViewport("desktop");
+
+  var split = document.getElementById("chatSplitShell");
+  if (split) {
+    split.classList.add("preview-open");
+    split.classList.toggle("preview-fullscreen", Boolean(fromCodeStudio));
+  }
+
+  if (window.innerWidth >= 960 && !state.sidebarCollapsed) {
+    state.sidebarCollapsed = true;
+    applySidebarState();
+  }
+}
+
 function openWebPreview(regIdx) {
   var item = state.codeBlockRegistry[regIdx];
   if (!item) return;
 
+  var fromCodeStudio = (state.view === "code");
   var siblingCss = [];
   var siblingJs = [];
   if (item.lang !== "svg") {
@@ -5533,31 +5570,7 @@ function openWebPreview(regIdx) {
     }
   }
 
-  state.previewFiles = {
-    html: item.code || "",
-    css: siblingCss.join("\n\n"),
-    js: siblingJs.join("\n\n")
-  };
-  state.previewActiveFile = "html";
-
-  var htmlDoc = composePreviewHtmlFromFiles();
-  state.previewHtmlContent = htmlDoc;
-  state.previewOpen = true;
-  state.previewFullscreen = false;
-  clearPreviewConsole();
-  loadPreviewContentIntoFrame(htmlDoc);
-  renderPreviewFileTabs();
-  setPreviewTab("preview");
-  setPreviewViewport("desktop");
-
-  var split = document.getElementById("chatSplitShell");
-  split.classList.add("preview-open");
-  split.classList.remove("preview-fullscreen");
-
-  if (window.innerWidth >= 960 && !state.sidebarCollapsed) {
-    state.sidebarCollapsed = true;
-    applySidebarState();
-  }
+  openDirectWebPreview(item.code || "", siblingCss.join("\n\n"), siblingJs.join("\n\n"), fromCodeStudio);
 }
 
 function renderPreviewFileTabs() {
@@ -5731,6 +5744,8 @@ function downloadPreviewHtml() {
 }
 
 function closePreviewPane() {
+  var retView = state.previewReturnView || "";
+  state.previewReturnView = "";
   state.previewOpen = false;
   state.previewFullscreen = false;
   var split = document.getElementById("chatSplitShell");
@@ -5739,6 +5754,9 @@ function closePreviewPane() {
   }
   var frame = document.getElementById("previewFrame");
   if (frame) frame.srcdoc = "";
+  if (retView === "code" && state.view !== "code") {
+    navigateTo("code", null, true);
+  }
 }
 
 function downloadCodeBlock(regIdx) {
@@ -6662,6 +6680,7 @@ function executeResetDefaults() {
 
 async function saveSettings() {
   syncDraftFromInputs();
+  if (typeof saveCodeStudioConfigFromSettings === "function") saveCodeStudioConfigFromSettings(true);
   var cleaned = state.draftWorkersEditor.map(function(w) {
     return { provider: w.provider || "auto", id: (w.id || "auto").trim(), role: (w.role || "").trim() };
   });
@@ -6816,6 +6835,7 @@ async function checkStatus() {
   closeAuthModal();
   if (navigator.onLine) await loadUserApiKeysFromCloud();
   await Promise.all([loadFromStorage(), navigator.onLine ? fetchUsageData() : Promise.resolve()]);
+  if (typeof loadCodeStudioData === "function") loadCodeStudioData(true);
   if (navigator.onLine) maybeOpenFirstTimeSetupWizard();
 }
 
@@ -6838,7 +6858,16 @@ document.addEventListener("keydown", function(e) {
     closeAdminBanModal();
     closeDocPreviewModal();
     if (typeof closeApiKeyUnlockModal === "function") closeApiKeyUnlockModal();
+    var cpm = document.getElementById("codeProjectModal");
+    if (cpm && cpm.classList.contains("open")) {
+      if (typeof closeCodeProjectModal === "function") closeCodeProjectModal();
+      return;
+    }
     if (state.previewOpen) { closePreviewPane(); return; }
+    if (state.view === "code" && typeof codeStudioState !== "undefined" && codeStudioState.isBusy) {
+      if (typeof stopCodeStudioGeneration === "function") stopCodeStudioGeneration();
+      return;
+    }
     if (state.view !== "chat") navigateTo("chat");
     else if (state.isBusy) stopGeneration();
   }
@@ -7251,6 +7280,18 @@ function fixPreviewErrorsWithAi() {
   if (errors.length === 0) return;
 
   var errSummary = errors.map(function(e, i) { return (i + 1) + ". [" + e.level.toUpperCase() + "] " + e.text; }).join("\n");
+  if (state.previewReturnView === "code" && typeof sendCodeStudioPrompt === "function") {
+    closePreviewPane();
+    if (typeof setCodeStudioMode === "function") setCodeStudioMode("debug");
+    var csInp = document.getElementById("csPromptInput");
+    if (csInp) {
+      csInp.value = "Perbaiki error JavaScript/HTML berikut yang muncul di Live Preview, lalu berikan kode lengkap yang bebas error:\n\n" + errSummary;
+      if (typeof autoGrowCodeStudio === "function") autoGrowCodeStudio(csInp);
+      csInp.focus();
+      sendCodeStudioPrompt();
+    }
+    return;
+  }
   if (state.previewHtmlContent && state.attachedFiles.length < 4) {
     state.attachedFiles.push({
       kind: "text",
@@ -9778,6 +9819,7 @@ async function executeLogoutUser() {
   localStorage.removeItem("sm7_auth_token");
   try { localStorage.removeItem("sm76_last_session"); } catch (_) {}
   clearAllLocalKeysState();
+  if (typeof resetCodeStudioRuntimeState === "function") resetCodeStudioRuntimeState();
   if (typeof renderSidebarAccountChip === "function") renderSidebarAccountChip();
   renderHistory();
   renderChat();

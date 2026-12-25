@@ -883,7 +883,8 @@ body.is-mobile-settings-detail #viewSettings .page-hero,
 body.is-mobile-settings-detail #viewSettings #settingsTabs {
   display: none !important;
 }
-body.is-mobile-settings-detail[data-mobile-settings-sec="usage"] #viewSettings #settingsSaveBar {
+body.is-mobile-settings-detail[data-mobile-settings-sec="usage"] #viewSettings #settingsSaveBar,
+body.is-mobile-settings-detail[data-mobile-settings-sec="codestudio"] #viewSettings #settingsSaveBar {
   display: none !important;
 }
 
@@ -1202,4 +1203,63 @@ html[data-surface="aurora"][data-theme="dark"] .msh-list {
 html[data-surface="studio"][data-theme="dark"] .mobile-settings-subhead {
   background: #161618;
   border-bottom-color: #2c2c31;
+}
+
+
+/* ============================================================================
+   v7.8.2 CODE STUDIO MOBILE UI/UX OVERHAUL (<= 820px)
+   ============================================================================ */
+.cs-composer-wrap {
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+}
+.cs-composer-box {
+  padding: 7px 10px 8px 11px !important;
+  gap: 5px !important;
+}
+.cs-composer-box.is-expanded .composer-input-wrap textarea {
+  min-height: 124px !important;
+  height: min(30dvh, 190px) !important;
+  max-height: min(38dvh, 220px) !important;
+}
+.cs-composer-box .composer-input-wrap textarea {
+  max-height: 120px;
+  font-size: 16px;
+}
+.cs-files-bar {
+  padding: 6px 10px;
+  gap: 6px;
+}
+.cs-files-label > span {
+  display: none;
+}
+.cs-preview-btn {
+  min-height: 30px !important;
+  padding: 0 10px !important;
+}
+.cs-empty-hero {
+  margin-top: 8px;
+  gap: 9px;
+}
+.cs-empty-hero h2 {
+  font-size: 19px;
+}
+.cs-empty-hero p {
+  font-size: 12.5px;
+}
+.cs-turn-actions {
+  opacity: 1 !important;
+}
+@media (max-width: 480px) {
+  .cs-engine-hint {
+    display: none;
+  }
+  body.view-code #topCmdBtn {
+    display: none !important;
+  }
+  .cs-mode-seg button,
+  .cs-reason-seg button {
+    min-height: 31px;
+    padding: 3px 4px;
+    font-size: 11px;
+  }
 }

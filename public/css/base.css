@@ -5877,3 +5877,161 @@ html[data-surface="oled"][data-theme="dark"] .cs-files-bar {
     transition: none !important;
   }
 }
+
+
+/* ============================================================================
+   v7.8.2 CODE STUDIO UI/UX POLISH — TRACE PANEL, TURN ACTIONS & 6-THEME PARITY
+   ============================================================================ */
+.cs-native-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 15px 15px;
+}
+html[data-theme="dark"] .cs-native-select option {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+html[data-theme="light"] .cs-native-select option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.cs-process-btn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cs-trace-chev {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-muted);
+  transition: transform 0.16s ease;
+}
+.cs-process-btn[aria-expanded="true"] .cs-trace-chev {
+  transform: rotate(180deg);
+}
+.cs-trace-panel {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.cs-trace-panel.open {
+  display: flex;
+}
+.cs-trace-item {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cs-trace-item.fail {
+  border-color: rgba(239, 68, 68, 0.35);
+}
+.cs-trace-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cs-trace-head strong {
+  font-size: 12px;
+  color: var(--text-primary);
+}
+.cs-trace-head span {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+.cs-trace-role {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+.cs-trace-err {
+  font-size: 11.5px;
+  color: var(--err-text);
+  font-family: var(--font-mono);
+  word-break: break-word;
+}
+.cs-trace-critique {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  line-height: 1.45;
+  max-height: 160px;
+  overflow-y: auto;
+}
+.cs-turn-atts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.cs-turn-att-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  font-size: 11px;
+  background: rgba(128, 128, 128, 0.16);
+  color: inherit;
+}
+.cs-turn-actions {
+  margin-top: 8px;
+}
+.cs-composer-box.is-expanded .composer-input-wrap textarea {
+  min-height: 170px !important;
+  max-height: 46dvh !important;
+  height: 30dvh !important;
+  overflow-y: auto;
+}
+
+/* Complete 6-Theme Surface Parity for Code Studio (Nordic, Aurora, Studio, OLED, Glass) */
+html[data-surface="aurora"][data-theme="dark"] .cs-project-header,
+html[data-surface="aurora"][data-theme="dark"] .cs-files-bar {
+  background: rgba(18, 22, 43, 0.86);
+  border-bottom-color: rgba(167, 139, 250, 0.2);
+}
+html[data-surface="aurora"][data-theme="light"] .cs-project-header,
+html[data-surface="aurora"][data-theme="light"] .cs-files-bar {
+  background: rgba(255, 255, 255, 0.86);
+  border-bottom-color: rgba(124, 58, 237, 0.16);
+}
+html[data-surface="studio"][data-theme="dark"] .cs-project-header,
+html[data-surface="studio"][data-theme="dark"] .cs-files-bar {
+  background: #18181b;
+  border-bottom-color: #2c2c31;
+}
+html[data-surface="nordic"] .cs-project-header,
+html[data-surface="nordic"] .cs-files-bar {
+  background: var(--bg-surface);
+  border-bottom-color: var(--border);
+}
+html[data-surface="oled"][data-theme="dark"] .cs-proj-pill,
+html[data-surface="oled"][data-theme="dark"] .cs-file-chip,
+html[data-surface="oled"][data-theme="dark"] .cs-native-select {
+  background: #06080c;
+  border-color: #1c212c;
+}
+html[data-surface="glass"] .cs-proj-pill,
+html[data-surface="glass"] .cs-file-chip,
+html[data-surface="glass"] .cs-native-select {
+  background: var(--glass-bg-surface);
+  border-color: var(--glass-border);
+}

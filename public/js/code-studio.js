@@ -1,14 +1,14 @@
 /**
  * ============================================================================
- * SolarMind Council v7.8.1 — Dedicated Code Studio (public/js/code-studio.js)
- * Isolated multi-project software engineering workspace:
- *   - Independent from normal chat model/mode/temperature settings
- *   - Multi-project management (Web App, Android/Flutter, Backend, etc.)
- *   - 3 dedicated modes ONLY: Planning, Eksekusi, Debugging + Reasoning Effort
- *   - Auto-selects strongest coding-capable AI models in parallel + Peer-Review
- *     cross-verification + auto-continuation if code output gets truncated
- *   - Smart filename extraction & deduplication + pinned Live Preview action
- *   - Full 9-language i18n support (ID, EN, ES, AR+RTL, ZH, JA, FR, DE, KO)
+ * SolarMind Council v7.8.2 — Dedicated Code Studio (public/js/code-studio.js)
+ * Hardened multi-project software engineering workspace:
+ *   - User-isolated project & config storage (no cross-account leakage)
+ *   - Fixed /api/peer-review & /api/synthesize contracts + SSE error handling
+ *   - Raw-markdown filename extraction before fence sanitization + indented fence support
+ *   - Transient streaming render (zero codeBlockRegistry pollution) + Mermaid support
+ *   - Seamless Live Preview integration (HTML/CSS/JS tabs, Console, ZIP, Return-to-Code)
+ *   - Collapsible worker trace + peer-review audit viewer + per-turn Copy/Retry/Delete
+ *   - Responsive Desktop & Mobile composer with expand/collapse & confirmation guards
  * ============================================================================
  */
 
@@ -20,6 +20,11 @@
       csNewProj: "Proyek Baru",
       csEditProj: "Edit Info Proyek",
       csDelProj: "Hapus Proyek",
+      csClearProj: "Bersihkan Riwayat",
+      csClearProjTitle: "Bersihkan Riwayat Proyek?",
+      csClearProjMsg: "Seluruh percakapan coding dan daftar file hasil pada proyek ini akan dihapus. Info proyek tetap disimpan.",
+      csDelTurnTitle: "Hapus Giliran Coding?",
+      csDelTurnMsg: "Prompt dan jawaban kode pada giliran ini akan dihapus dari proyek.",
       csPlanning: "Planning",
       csExecute: "Eksekusi",
       csDebug: "Debugging",
@@ -56,13 +61,21 @@
       csModalCreateBtn: "Buat Proyek",
       csModalSaveBtn: "Simpan Info",
       csSavedToast: "Pengaturan Code Studio disimpan!",
-      csContinuing: "Melanjutkan kode yang terpotong secara otomatis..."
+      csContinuing: "Melanjutkan kode yang terpotong secara otomatis...",
+      csCopyReply: "Salin Jawaban",
+      csRetryTurn: "Ulangi",
+      csBusySwitchToast: "Tunggu proses coding selesai atau klik Stop sebelum berpindah proyek."
     },
     en: {
       csTitle: "Code Studio",
       csNewProj: "New Project",
       csEditProj: "Edit Project Info",
       csDelProj: "Delete Project",
+      csClearProj: "Clear History",
+      csClearProjTitle: "Clear Project History?",
+      csClearProjMsg: "All coding turns and extracted files in this project will be cleared. Project settings will remain.",
+      csDelTurnTitle: "Delete Coding Turn?",
+      csDelTurnMsg: "This prompt and generated code response will be removed from the project.",
       csPlanning: "Planning",
       csExecute: "Execute",
       csDebug: "Debugging",
@@ -99,53 +112,56 @@
       csModalCreateBtn: "Create Project",
       csModalSaveBtn: "Save Info",
       csSavedToast: "Code Studio settings saved!",
-      csContinuing: "Auto-continuing truncated code output..."
+      csContinuing: "Auto-continuing truncated code output...",
+      csCopyReply: "Copy Reply",
+      csRetryTurn: "Retry",
+      csBusySwitchToast: "Wait for code generation to finish or click Stop before switching projects."
     },
     es: {
       csTitle: "Code Studio", csNewProj: "Nuevo Proyecto", csEditProj: "Editar Proyecto", csDelProj: "Eliminar Proyecto",
-      csPlanning: "Planificar", csExecute: "Ejecutar", csDebug: "Depurar",
+      csClearProj: "Limpiar Historial", csPlanning: "Planificar", csExecute: "Ejecutar", csDebug: "Depurar",
       csEngineHint: "Multi-IA Coding • Verificado • Mínimos Bugs", csFilesLabel: "Archivos", csLivePreview: "Vista Previa",
       csPhPlanning: "Describe la arquitectura o función a planificar...", csPhExecute: "Describe el código o app completa a construir...", csPhDebug: "Pega el error o describe el bug a depurar...",
       csSettingsTitle: "Ajustes de Code Studio", csSaveBtn: "Guardar Code Studio", csSavedToast: "¡Ajustes de Code Studio guardados!"
     },
     ar: {
       csTitle: "استوديو الكود", csNewProj: "مشروع جديد", csEditProj: "تعديل المشروع", csDelProj: "حذف المشروع",
-      csPlanning: "تخطيط", csExecute: "تنفيذ", csDebug: "تصحيح أخطاء",
+      csClearProj: "مسح السجل", csPlanning: "تخطيط", csExecute: "تنفيذ", csDebug: "تصحيح أخطاء",
       csEngineHint: "برمجة متعددة الذكاء • تحقق تلقائي • أقل أخطاء", csFilesLabel: "الملفات", csLivePreview: "معاينة مباشرة",
       csPhPlanning: "اشرح التطبيق أو الميزة التي تريد تخطيطها...", csPhExecute: "اشرح الكود أو التطبيق الكامل الذي تريد بناءه...", csPhDebug: "الصق الخطأ أو اشرح المشكلة لتحليلها...",
       csSettingsTitle: "إعدادات استوديو الكود", csSaveBtn: "حفظ الإعدادات", csSavedToast: "تم حفظ إعدادات استوديو الكود!"
     },
     zh: {
       csTitle: "代码工作室", csNewProj: "新建项目", csEditProj: "编辑项目", csDelProj: "删除项目",
-      csPlanning: "架构规划", csExecute: "代码执行", csDebug: "调试排错",
+      csClearProj: "清空记录", csPlanning: "架构规划", csExecute: "代码执行", csDebug: "调试排错",
       csEngineHint: "多模型协同编程 • 交叉验证 • 低缺陷", csFilesLabel: "生成文件", csLivePreview: "实时预览",
       csPhPlanning: "描述需要规划架构的应用或功能...", csPhExecute: "描述需要完整构建的代码或应用...", csPhDebug: "粘贴报错代码或堆栈信息进行排错...",
       csSettingsTitle: "代码工作室设置", csSaveBtn: "保存设置", csSavedToast: "代码工作室设置已保存！"
     },
     ja: {
       csTitle: "コードスタジオ", csNewProj: "新規プロジェクト", csEditProj: "プロジェクト編集", csDelProj: "削除",
-      csPlanning: "設計", csExecute: "実装", csDebug: "デバッグ",
+      csClearProj: "履歴クリア", csPlanning: "設計", csExecute: "実装", csDebug: "デバッグ",
       csEngineHint: "マルチAI開発 • 自動検証 • 高品質コード", csFilesLabel: "生成ファイル", csLivePreview: "ライブプレビュー",
       csPhPlanning: "設計したいアプリや機能を説明してください...", csPhExecute: "実装したいコードやアプリを説明してください...", csPhDebug: "エラーやバグの内容を貼り付けてください...",
       csSettingsTitle: "コードスタジオ設定", csSaveBtn: "設定を保存", csSavedToast: "コードスタジオ設定を保存しました！"
     },
     fr: {
       csTitle: "Code Studio", csNewProj: "Nouveau Projet", csEditProj: "Modifier Projet", csDelProj: "Supprimer",
-      csPlanning: "Planifier", csExecute: "Exécuter", csDebug: "Déboguer",
+      csClearProj: "Effacer", csPlanning: "Planifier", csExecute: "Exécuter", csDebug: "Déboguer",
       csEngineHint: "Multi-IA Code • Vérifié • Fiable", csFilesLabel: "Fichiers", csLivePreview: "Aperçu Live",
       csPhPlanning: "Décrivez l'architecture à planifier...", csPhExecute: "Décrivez le code complet à générer...", csPhDebug: "Collez l'erreur ou le bug à corriger...",
       csSettingsTitle: "Paramètres Code Studio", csSaveBtn: "Enregistrer", csSavedToast: "Paramètres Code Studio enregistrés !"
     },
     de: {
       csTitle: "Code Studio", csNewProj: "Neues Projekt", csEditProj: "Projekt bearbeiten", csDelProj: "Löschen",
-      csPlanning: "Planung", csExecute: "Ausführen", csDebug: "Debugging",
+      csClearProj: "Verlauf leeren", csPlanning: "Planung", csExecute: "Ausführen", csDebug: "Debugging",
       csEngineHint: "Multi-KI Coding • Verifiziert • Fehlerarm", csFilesLabel: "Dateien", csLivePreview: "Live-Vorschau",
       csPhPlanning: "Beschreibe die gewünschte Architektur...", csPhExecute: "Beschreibe die vollständige Anwendung...", csPhDebug: "Füge Fehlermeldungen oder Bugs ein...",
       csSettingsTitle: "Code Studio Einstellungen", csSaveBtn: "Speichern", csSavedToast: "Code Studio Einstellungen gespeichert!"
     },
     ko: {
       csTitle: "코드 스튜디오", csNewProj: "새 프로젝트", csEditProj: "프로젝트 편집", csDelProj: "삭제",
-      csPlanning: "설계", csExecute: "구현", csDebug: "디버깅",
+      csClearProj: "기록 지우기", csPlanning: "설계", csExecute: "구현", csDebug: "디버깅",
       csEngineHint: "멀티 AI 코딩 • 교차 검증 • 최소 버그", csFilesLabel: "생성 파일", csLivePreview: "라이브 미리보기",
       csPhPlanning: "설계할 앱이나 기능을 설명하세요...", csPhExecute: "구현할 전체 코드나 앱을 설명하세요...", csPhDebug: "오류 코드나 버그 내용을 붙여넣으세요...",
       csSettingsTitle: "코드 스튜디오 설정", csSaveBtn: "설정 저장", csSavedToast: "코드 스튜디오 설정이 저장되었습니다!"
@@ -153,15 +169,14 @@
   };
   for (var lc in packs) {
     if (I18N[lc]) {
-      // Fill any missing keys from English fallback so every language is 100% covered
       var merged = Object.assign({}, packs.en, packs[lc]);
       Object.assign(I18N[lc], merged);
     }
   }
 })();
 
-var CODE_STUDIO_STORAGE_KEY = "sm78_code_projects";
-var CODE_STUDIO_CFG_KEY = "sm78_code_config";
+var CODE_STUDIO_LEGACY_PROJ_KEY = "sm78_code_projects";
+var CODE_STUDIO_LEGACY_CFG_KEY = "sm78_code_config";
 
 var CODE_STACK_OPTIONS = [
   "Web App (HTML/CSS/JS)",
@@ -173,6 +188,7 @@ var CODE_STACK_OPTIONS = [
 ];
 
 var codeStudioState = {
+  loadedUid: null,
   projects: [],
   activeProjectId: null,
   mode: "execute",
@@ -180,6 +196,8 @@ var codeStudioState = {
   isBusy: false,
   abortCtrl: null,
   attachments: [],
+  composerExpanded: false,
+  openTraceTurns: {},
   config: {
     workerCount: 3,
     defaultReasoning: "high",
@@ -197,9 +215,58 @@ function csT(key, fallback) {
   return fallback || key;
 }
 
-function loadCodeStudioData() {
+function getCodeStudioUserScope() {
+  return (typeof state !== "undefined" && state.authUser && state.authUser.id)
+    ? String(state.authUser.id)
+    : "local";
+}
+
+function getCodeStudioStorageKeys() {
+  var uid = getCodeStudioUserScope();
+  return {
+    uid: uid,
+    projKey: "sm78_code_projects_" + uid,
+    cfgKey: "sm78_code_config_" + uid
+  };
+}
+
+function resetCodeStudioRuntimeState() {
+  if (codeStudioState.abortCtrl) {
+    try { codeStudioState.abortCtrl.abort(); } catch (_) {}
+  }
+  codeStudioState.loadedUid = null;
+  codeStudioState.projects = [];
+  codeStudioState.activeProjectId = null;
+  codeStudioState.isBusy = false;
+  codeStudioState.abortCtrl = null;
+  codeStudioState.attachments = [];
+  codeStudioState.openTraceTurns = {};
+  setCodeStudioBusy(false);
+}
+
+function loadCodeStudioData(forceReload) {
+  var keys = getCodeStudioStorageKeys();
+  if (!forceReload && codeStudioState.loadedUid === keys.uid && codeStudioState.projects.length > 0) {
+    if (!codeStudioState.activeProjectId || !getActiveCodeProject()) {
+      codeStudioState.activeProjectId = codeStudioState.projects[0].id;
+    }
+    return;
+  }
+  codeStudioState.loadedUid = keys.uid;
+  codeStudioState.projects = [];
+  codeStudioState.activeProjectId = null;
+  codeStudioState.openTraceTurns = {};
+  codeStudioState.config = {
+    workerCount: 3,
+    defaultReasoning: "high",
+    temperature: 0.15,
+    autoVerifyPass: true,
+    customRules: ""
+  };
+
   try {
-    var rawCfg = localStorage.getItem(CODE_STUDIO_CFG_KEY);
+    var rawCfg = localStorage.getItem(keys.cfgKey);
+    if (!rawCfg && keys.uid === "local") rawCfg = localStorage.getItem(CODE_STUDIO_LEGACY_CFG_KEY);
     if (rawCfg) {
       var parsedCfg = JSON.parse(rawCfg);
       if (parsedCfg && typeof parsedCfg === "object") {
@@ -214,7 +281,16 @@ function loadCodeStudioData() {
   codeStudioState.reasoning = codeStudioState.config.defaultReasoning || "high";
 
   try {
-    var rawProj = localStorage.getItem(CODE_STUDIO_STORAGE_KEY);
+    var rawProj = localStorage.getItem(keys.projKey);
+    // One-time migration from legacy key only if no scoped key exists yet and user is Owner or local
+    if (!rawProj && (keys.uid === "local" || (typeof state !== "undefined" && state.authUser && state.authUser.isOwner))) {
+      var legacyProj = localStorage.getItem(CODE_STUDIO_LEGACY_PROJ_KEY);
+      if (legacyProj) {
+        rawProj = legacyProj;
+        localStorage.setItem(keys.projKey, legacyProj);
+        localStorage.removeItem(CODE_STUDIO_LEGACY_PROJ_KEY);
+      }
+    }
     if (rawProj) {
       var arr = JSON.parse(rawProj);
       if (Array.isArray(arr)) codeStudioState.projects = arr;
@@ -224,7 +300,7 @@ function loadCodeStudioData() {
   if (!codeStudioState.projects.length) {
     var starter = {
       id: "cp_" + Date.now(),
-      name: state.lang === "en" ? "Main Project" : "Proyek Utama",
+      name: (typeof state !== "undefined" && state.lang === "en") ? "Main Project" : "Proyek Utama",
       stack: "Web App (HTML/CSS/JS)",
       notes: "",
       turns: [],
@@ -235,15 +311,16 @@ function loadCodeStudioData() {
     codeStudioState.projects.push(starter);
     codeStudioState.activeProjectId = starter.id;
     saveCodeStudioData();
-  } else if (!codeStudioState.activeProjectId || !getActiveCodeProject()) {
+  } else {
     codeStudioState.activeProjectId = codeStudioState.projects[0].id;
   }
 }
 
 function saveCodeStudioData() {
   try {
-    localStorage.setItem(CODE_STUDIO_STORAGE_KEY, JSON.stringify(codeStudioState.projects.slice(0, 24)));
-    localStorage.setItem(CODE_STUDIO_CFG_KEY, JSON.stringify(codeStudioState.config));
+    var keys = getCodeStudioStorageKeys();
+    localStorage.setItem(keys.projKey, JSON.stringify(codeStudioState.projects.slice(0, 24)));
+    localStorage.setItem(keys.cfgKey, JSON.stringify(codeStudioState.config));
   } catch (_) {}
 }
 
@@ -269,9 +346,13 @@ function setCodeStudioReasoning(level) {
 }
 
 function selectCodeProject(projectId) {
-  if (codeStudioState.isBusy) return;
+  if (codeStudioState.isBusy) {
+    showToast(csT("csBusySwitchToast", "Tunggu proses coding selesai atau klik Stop sebelum berpindah proyek."));
+    return;
+  }
   codeStudioState.activeProjectId = projectId;
-  renderCodeStudioView();
+  codeStudioState.openTraceTurns = {};
+  renderCodeStudioView(true);
 }
 
 function openNewCodeProjectModal(editExisting) {
@@ -344,6 +425,7 @@ function submitCodeProjectModal() {
     };
     codeStudioState.projects.unshift(np);
     codeStudioState.activeProjectId = np.id;
+    codeStudioState.openTraceTurns = {};
   }
   saveCodeStudioData();
   closeCodeProjectModal();
@@ -352,6 +434,10 @@ function submitCodeProjectModal() {
 }
 
 function deleteCodeProjectById(projectId) {
+  if (codeStudioState.isBusy) {
+    showToast(csT("csBusySwitchToast", "Tunggu proses coding selesai atau klik Stop sebelum menghapus proyek."));
+    return;
+  }
   var proj = codeStudioState.projects.find(function(p) { return p.id === projectId; });
   if (!proj) return;
   openConfirmModal(
@@ -377,6 +463,7 @@ function deleteCodeProjectById(projectId) {
       if (codeStudioState.activeProjectId === projectId) {
         codeStudioState.activeProjectId = codeStudioState.projects[0].id;
       }
+      codeStudioState.openTraceTurns = {};
       saveCodeStudioData();
       renderCodeStudioView();
       renderCodeStudioSettingsUI();
@@ -385,54 +472,182 @@ function deleteCodeProjectById(projectId) {
   );
 }
 
-/* Sanitize markdown fences so unclosed or malformed fences never leak HTML into code headers */
-function sanitizeCodeMarkdown(md) {
-  var text = String(md || "");
-  // Clean malformed fence info strings (strip trailing HTML tags like ```js </div>)
-  text = text.replace(/^```([a-zA-Z0-9_+#.-]+)[^\n]*$/gm, function(full, lang) {
-    return "```" + lang;
-  });
-  // Auto-close unclosed trailing fence if odd count
-  var fenceMatches = text.match(/^```/gm) || [];
-  if (fenceMatches.length % 2 === 1) {
-    text += "\n```";
+function clearActiveCodeProjectTurns() {
+  if (codeStudioState.isBusy) return;
+  var proj = getActiveCodeProject();
+  if (!proj || !proj.turns || !proj.turns.length) return;
+  openConfirmModal(
+    csT("csClearProjTitle", "Bersihkan Riwayat Proyek?"),
+    csT("csClearProjMsg", "Seluruh percakapan coding dan daftar file hasil pada proyek ini akan dihapus."),
+    csT("csClearProj", "Bersihkan Riwayat"),
+    function() {
+      proj.turns = [];
+      proj.files = [];
+      proj.updatedAt = Date.now();
+      codeStudioState.openTraceTurns = {};
+      saveCodeStudioData();
+      renderCodeStudioView();
+    },
+    { tone: "danger", detail: proj.name + " (" + proj.turns.length + " giliran)" }
+  );
+}
+
+function deleteCodeStudioTurn(turnIdx) {
+  if (codeStudioState.isBusy) return;
+  var proj = getActiveCodeProject();
+  if (!proj || !proj.turns || !proj.turns[turnIdx]) return;
+  var tn = proj.turns[turnIdx];
+  var snip = String(tn.prompt || "").trim().slice(0, 80);
+  openConfirmModal(
+    csT("csDelTurnTitle", "Hapus Giliran Coding?"),
+    csT("csDelTurnMsg", "Prompt dan jawaban kode pada giliran ini akan dihapus dari proyek."),
+    csT("ttsPackDeleteBtn", "Hapus"),
+    function() {
+      proj.turns.splice(turnIdx, 1);
+      // Re-extract files from the latest remaining turn with code
+      proj.files = [];
+      for (var i = proj.turns.length - 1; i >= 0; i--) {
+        var fList = extractCodeFilesFromMarkdown(proj.turns[i].finalReply || "");
+        if (fList.length > 0) {
+          proj.files = fList;
+          break;
+        }
+      }
+      proj.updatedAt = Date.now();
+      codeStudioState.openTraceTurns = {};
+      saveCodeStudioData();
+      renderCodeStudioView(false);
+    },
+    { tone: "danger", detail: snip || ("Turn #" + (turnIdx + 1)) }
+  );
+}
+
+function copyCodeStudioTurnReply(turnIdx) {
+  var proj = getActiveCodeProject();
+  if (!proj || !proj.turns || !proj.turns[turnIdx]) return;
+  var txt = proj.turns[turnIdx].finalReply || "";
+  if (!txt) return;
+  navigator.clipboard.writeText(txt).then(function() {
+    showToast(typeof t === "function" ? t("copied") : "Disalin!");
+  }).catch(function() {});
+}
+
+function retryCodeStudioTurn(turnIdx) {
+  if (codeStudioState.isBusy) return;
+  var proj = getActiveCodeProject();
+  if (!proj || !proj.turns || !proj.turns[turnIdx]) return;
+  var tn = proj.turns[turnIdx];
+  setCodeStudioMode(tn.mode || "execute");
+  setCodeStudioReasoning(tn.reasoning || codeStudioState.reasoning);
+  var inp = document.getElementById("csPromptInput");
+  if (inp) {
+    inp.value = tn.prompt || "";
+    autoGrowCodeStudio(inp);
   }
-  return text;
+  sendCodeStudioPrompt();
+}
+
+function toggleCodeStudioTrace(turnIdx) {
+  codeStudioState.openTraceTurns[turnIdx] = !codeStudioState.openTraceTurns[turnIdx];
+  var panel = document.getElementById("cs-trace-" + turnIdx);
+  var btn = document.getElementById("cs-trace-btn-" + turnIdx);
+  if (panel) panel.classList.toggle("open", Boolean(codeStudioState.openTraceTurns[turnIdx]));
+  if (btn) btn.setAttribute("aria-expanded", codeStudioState.openTraceTurns[turnIdx] ? "true" : "false");
+}
+
+function autoGrowCodeStudio(el) {
+  if (!el) return;
+  if (codeStudioState.composerExpanded) {
+    el.style.height = "";
+    return;
+  }
+  if (!el.value) {
+    el.style.height = "";
+    return;
+  }
+  el.style.height = "auto";
+  var maxH = window.innerWidth <= 820 ? 120 : 180;
+  el.style.height = Math.min(maxH, el.scrollHeight) + "px";
+}
+
+function setCodeStudioComposerExpanded(expanded, focusInput) {
+  codeStudioState.composerExpanded = Boolean(expanded);
+  var box = document.getElementById("csComposerBox");
+  var btn = document.getElementById("csExpandInputBtn");
+  var inp = document.getElementById("csPromptInput");
+  if (box) box.classList.toggle("is-expanded", codeStudioState.composerExpanded);
+  if (btn) btn.innerHTML = codeStudioState.composerExpanded ? ICONS.minimize : ICONS.expand;
+  if (inp) {
+    inp.style.height = "";
+    if (!codeStudioState.composerExpanded) autoGrowCodeStudio(inp);
+    if (focusInput) inp.focus();
+  }
+}
+
+function toggleCodeStudioExpand() {
+  setCodeStudioComposerExpanded(!codeStudioState.composerExpanded, true);
+}
+
+/* Sanitize markdown fences ONLY for HTML rendering (keep raw text intact for filename extraction!) */
+function sanitizeCodeMarkdown(md) {
+  var text = String(md || "").replace(/\r\n/g, "\n");
+  // Normalize opening/closing fence lines safely (strip stray HTML tags in info string)
+  var lines = text.split("\n");
+  var inFence = false;
+  for (var i = 0; i < lines.length; i++) {
+    var trimmed = lines[i].trim();
+    if (/^```/.test(trimmed)) {
+      if (!inFence) {
+        var m = trimmed.match(/^```([a-zA-Z0-9_+#.-]*)/);
+        lines[i] = "```" + ((m && m[1]) ? m[1] : "");
+        inFence = true;
+      } else {
+        lines[i] = "```";
+        inFence = false;
+      }
+    }
+  }
+  if (inFence) lines.push("```");
+  return lines.join("\n");
 }
 
 function hasUnclosedCodeFence(md) {
-  var fenceMatches = String(md || "").match(/^```/gm) || [];
-  return (fenceMatches.length % 2 === 1);
+  var lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+  var inFence = false;
+  for (var i = 0; i < lines.length; i++) {
+    if (/^[ \t]*```/.test(lines[i])) inFence = !inFence;
+  }
+  return inFence;
 }
 
 function detectFilenameFromContext(prevLines, fenceHint, firstCodeLine, lang, fallbackIdx) {
   var extMap = {
-    html: "html", css: "css", js: "js", javascript: "js", ts: "ts", typescript: "ts",
+    html: "html", htm: "html", css: "css", js: "js", javascript: "js", ts: "ts", typescript: "ts",
     tsx: "tsx", jsx: "jsx", python: "py", py: "py", kotlin: "kt", kt: "kt",
     dart: "dart", java: "java", xml: "xml", json: "json", sql: "sql",
     sh: "sh", bash: "sh", swift: "swift", go: "go", rust: "rs", rs: "rs", php: "php", svg: "svg"
   };
   var fileRe = /([a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_.-]+)*\.[a-zA-Z0-9]{1,6})/;
 
-  // 1. Check fence hint (e.g. ```js src/navbar.js or ```html filename=index.html)
+  // 1. Fence info hint (e.g. ```js src/navbar.js or ```html filename=index.html)
   if (fenceHint) {
     var cleanHint = fenceHint.replace(/^filename[=:]\s*/i, "").replace(/[`"'<>]/g, "").trim();
     var m1 = cleanHint.match(fileRe);
     if (m1) return m1[1];
   }
-  // 2. Check up to 2 lines immediately above the code fence (e.g. ### `src/app.js` or **index.html**)
+  // 2. Heading / bold filename up to 2 lines immediately above the fence
   if (prevLines) {
     var m2 = prevLines.match(fileRe);
     if (m2) return m2[1];
   }
-  // 3. Check first comment line inside code block (e.g. // src/utils.js or <!-- index.html -->)
+  // 3. First comment line inside the code block
   if (firstCodeLine && /^(?:\/\/|\/\*|<!--|#)/.test(firstCodeLine.trim())) {
     var m3 = firstCodeLine.match(fileRe);
     if (m3) return m3[1];
   }
   // 4. Smart language fallback
   var ext = extMap[lang] || lang || "txt";
-  if (lang === "html") return fallbackIdx === 1 ? "index.html" : ("page_" + fallbackIdx + ".html");
+  if (lang === "html" || lang === "htm") return fallbackIdx === 1 ? "index.html" : ("page_" + fallbackIdx + ".html");
   if (lang === "css") return "style.css";
   if (lang === "js" || lang === "javascript") return "script.js";
   if (lang === "json") return "config.json";
@@ -442,8 +657,11 @@ function detectFilenameFromContext(prevLines, fenceHint, firstCodeLine, lang, fa
 function extractCodeFilesFromMarkdown(md) {
   var files = [];
   var usedNames = {};
-  var text = String(md || "");
-  var re = /```([a-zA-Z0-9_+#.-]*)(?:[ \t]+([^\n`]+))?\n([\s\S]*?)```/g;
+  // Operate on RAW markdown so fence filename hints are preserved; auto-close trailing unclosed fence if needed
+  var text = String(md || "").replace(/\r\n/g, "\n");
+  if (hasUnclosedCodeFence(text)) text += "\n```";
+
+  var re = /^[ \t]*```([a-zA-Z0-9_+#.-]*)(?:[ \t]+([^\n`]+))?\n([\s\S]*?)^[ \t]*```[ \t]*$/gm;
   var m;
   var idx = 0;
 
@@ -451,14 +669,13 @@ function extractCodeFilesFromMarkdown(md) {
     var lang = (m[1] || "txt").toLowerCase();
     var hint = (m[2] || "").trim();
     var code = (m[3] || "").trim();
-    if (code.length < 24) continue;
+    if (code.length < 24 || lang === "mermaid" || lang === "solarmind-doc") continue;
     idx++;
 
-    var before = text.slice(Math.max(0, m.index - 180), m.index).trim().split("\n").slice(-2).join(" ");
+    var before = text.slice(Math.max(0, m.index - 220), m.index).trim().split("\n").slice(-2).join(" ");
     var firstLine = code.split("\n")[0] || "";
     var baseName = detectFilenameFromContext(before, hint, firstLine, lang, idx);
 
-    // Deduplicate filenames cleanly (never produce 5 identical "app.js" chips!)
     var finalName = baseName;
     if (usedNames[baseName.toLowerCase()]) {
       usedNames[baseName.toLowerCase()]++;
@@ -507,25 +724,22 @@ function previewCodeStudioWeb() {
     showToast(state.lang === "en" ? "No HTML/Web files in this project yet." : "Belum ada file HTML/Web di proyek ini.");
     return;
   }
-  var htmlFile = proj.files.find(function(f) { return f.lang === "html" || /\.html?$/i.test(f.name); });
+  var htmlFile = proj.files.find(function(f) { return f.lang === "html" || f.lang === "htm" || f.lang === "svg" || /\.html?$/i.test(f.name); });
   var cssFiles = proj.files.filter(function(f) { return f.lang === "css" || /\.css$/i.test(f.name); });
   var jsFiles = proj.files.filter(function(f) { return f.lang === "js" || f.lang === "javascript" || /\.js$/i.test(f.name); });
   if (!htmlFile && !cssFiles.length && !jsFiles.length) {
     showToast(state.lang === "en" ? "Live Preview only supports Web (HTML/CSS/JS) code." : "Pratinjau Live hanya untuk kode Web (HTML/CSS/JS).");
     return;
   }
-  var combined = htmlFile ? htmlFile.code : "<!doctype html><html><head><meta charset='utf-8'></head><body><div id='app'></div></body></html>";
-  var allCss = cssFiles.map(function(f) { return f.code; }).join("\n\n");
-  var allJs = jsFiles.map(function(f) { return f.code; }).join("\n\n");
-  if (allCss && combined.indexOf(allCss.slice(0, 40)) === -1) {
-    combined = combined.replace(/<\/head>/i, "<style>\n" + allCss + "\n</style>\n</head>");
-  }
-  if (allJs && combined.indexOf(allJs.slice(0, 40)) === -1) {
-    combined = combined.replace(/<\/body>/i, "<script>\n" + allJs + "\n</script>\n</body>");
-  }
-  navigateTo("chat", null, true);
-  if (typeof openLivePreview === "function") {
-    openLivePreview(combined, "html");
+
+  var htmlCode = htmlFile
+    ? htmlFile.code
+    : '<!DOCTYPE html>\n<html lang="id">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width,initial-scale=1.0" />\n  <title>' + escapeHtml(proj.name || "Preview") + '</title>\n</head>\n<body>\n  <div id="app"></div>\n</body>\n</html>';
+  var cssCode = cssFiles.map(function(f) { return f.code; }).join("\n\n");
+  var jsCode = jsFiles.map(function(f) { return f.code; }).join("\n\n");
+
+  if (typeof openDirectWebPreview === "function") {
+    openDirectWebPreview(htmlCode, cssCode, jsCode, true);
   }
 }
 
@@ -540,13 +754,13 @@ function handleCodeStudioAttach(e) {
     var reader = new FileReader();
     if (/^image\//.test(file.type)) {
       reader.onload = function() {
-        codeStudioState.attachments.push({ name: file.name, kind: "image", dataUrl: String(reader.result || "") });
+        codeStudioState.attachments.push({ name: file.name, kind: "image", size: file.size, dataUrl: String(reader.result || "") });
         renderCodeStudioAttachments();
       };
       reader.readAsDataURL(file);
     } else {
       reader.onload = function() {
-        codeStudioState.attachments.push({ name: file.name, kind: "code", content: String(reader.result || "").slice(0, 28000) });
+        codeStudioState.attachments.push({ name: file.name, kind: "code", size: file.size, content: String(reader.result || "").slice(0, 28000) });
         renderCodeStudioAttachments();
       };
       reader.readAsText(file);
@@ -555,8 +769,20 @@ function handleCodeStudioAttach(e) {
 }
 
 function removeCodeStudioAttachment(idx) {
-  codeStudioState.attachments.splice(idx, 1);
-  renderCodeStudioAttachments();
+  var att = codeStudioState.attachments[idx];
+  if (!att) return;
+  openConfirmModal(
+    csT("confirmDelAttachTitle", "Hapus Lampiran?"),
+    csT("confirmDelAttachMsg", "File lampiran ini akan dihapus dari pesan yang sedang disusun."),
+    csT("ttsPackDeleteBtn", "Hapus"),
+    function() {
+      var curIdx = codeStudioState.attachments.indexOf(att);
+      if (curIdx !== -1) codeStudioState.attachments.splice(curIdx, 1);
+      else if (idx >= 0 && idx < codeStudioState.attachments.length) codeStudioState.attachments.splice(idx, 1);
+      renderCodeStudioAttachments();
+    },
+    { tone: "danger", detail: att.name || "Lampiran" }
+  );
 }
 
 function renderCodeStudioAttachments() {
@@ -580,14 +806,58 @@ function renderCodeStudioAttachments() {
   strip.innerHTML = html;
 }
 
+function getCodeStudioStarters() {
+  var isEn = (typeof state !== "undefined" && state.lang === "en");
+  return [
+    {
+      mode: "planning",
+      title: csT("csStarter1T", "1. Planning Arsitektur"),
+      desc: csT("csStarter1D", ""),
+      prompt: isEn
+        ? "Design the complete architecture, file structure, and data flow for this project before writing code."
+        : "Rancang arsitektur lengkap, struktur file, dan skema data untuk proyek ini sebelum mulai coding."
+    },
+    {
+      mode: "execute",
+      title: csT("csStarter2T", "2. Eksekusi Web App"),
+      desc: csT("csStarter2D", ""),
+      prompt: isEn
+        ? "Build a complete, responsive, standalone Web App (HTML, CSS, JS) with clean UI and zero bugs."
+        : "Bangun aplikasi web modern lengkap (HTML, CSS, JS murni) yang responsif, siap pakai, dan bebas bug."
+    },
+    {
+      mode: "execute",
+      title: csT("csStarter3T", "3. Bangun Aplikasi Android"),
+      desc: csT("csStarter3D", ""),
+      prompt: isEn
+        ? "Build the complete architecture and main screen implementation for an Android app (Kotlin Jetpack Compose / Flutter) with clean state management."
+        : "Buatkan arsitektur dan implementasi lengkap layar utama aplikasi Android (Kotlin Jetpack Compose / Flutter) dengan state management bersih."
+    },
+    {
+      mode: "debug",
+      title: csT("csStarter4T", "4. Debugging & Audit"),
+      desc: csT("csStarter4D", ""),
+      prompt: isEn
+        ? "Audit the following code, find the exact root cause of the bug, and provide a verified complete fix:"
+        : "Audit kode berikut, temukan akar masalah bug/bottleneck, dan berikan perbaikan lengkap yang terverifikasi:"
+    }
+  ];
+}
+
+function applyCodeStudioStarterByIdx(idx) {
+  var list = getCodeStudioStarters();
+  var item = list[idx];
+  if (!item) return;
+  applyCodeStudioStarter(item.mode, item.prompt);
+}
+
 function applyCodeStudioStarter(mode, text) {
   setCodeStudioMode(mode);
   var inp = document.getElementById("csPromptInput");
   if (inp) {
     inp.value = text;
+    autoGrowCodeStudio(inp);
     inp.focus();
-    inp.style.height = "auto";
-    inp.style.height = Math.min(180, inp.scrollHeight) + "px";
   }
 }
 
@@ -658,9 +928,11 @@ function setCodeStudioBusy(busy) {
   var sendBtn = document.getElementById("csSendBtn");
   var stopBtn = document.getElementById("csStopBtn");
   var inp = document.getElementById("csPromptInput");
+  var box = document.getElementById("csComposerBox");
   if (sendBtn) sendBtn.style.display = busy ? "none" : "inline-flex";
   if (stopBtn) stopBtn.style.display = busy ? "inline-flex" : "none";
   if (inp) inp.disabled = busy;
+  if (box) box.classList.toggle("is-busy-locked", Boolean(busy));
 }
 
 function stopCodeStudioGeneration() {
@@ -669,14 +941,23 @@ function stopCodeStudioGeneration() {
   }
 }
 
-async function streamCodeSynthesisIntoTurn(turn, turnIdx, payload, signal) {
+function isCodeStudioNearBottom() {
+  var sc = document.getElementById("csScroll");
+  if (!sc) return true;
+  return (sc.scrollHeight - sc.scrollTop - sc.clientHeight) < 150;
+}
+
+async function streamCodeSynthesisIntoTurn(turn, turnIdx, payload, signal, isContinuation) {
   var synResp = await fetch("/api/synthesize", {
     method: "POST",
     headers: apiHeaders(),
     signal: signal,
     body: JSON.stringify(payload)
   });
-  if (!synResp.ok || !synResp.body) return false;
+  if (!synResp.ok || !synResp.body) {
+    var errData = await synResp.json().catch(function() { return {}; });
+    return { ok: false, error: errData.message || ("HTTP " + synResp.status) };
+  }
 
   var reader = synResp.body.getReader();
   var decoder = new TextDecoder();
@@ -684,6 +965,9 @@ async function streamCodeSynthesisIntoTurn(turn, turnIdx, payload, signal) {
   var eventType = "message";
   var lastTick = 0;
   var receivedAny = false;
+  var streamErrMsg = "";
+  var contBufPrefix = "";
+  var contChecked = !isContinuation;
 
   while (true) {
     var chunk = await reader.read();
@@ -700,17 +984,35 @@ async function streamCodeSynthesisIntoTurn(turn, turnIdx, payload, signal) {
           var parsed = JSON.parse(line.slice(5).trim());
           if (eventType === "meta" && parsed.usedModel) {
             turn.synthModelUsed = (parsed.provider ? parsed.provider.toUpperCase() + " / " : "") + parsed.usedModel;
+          } else if (eventType === "error") {
+            streamErrMsg = parsed.message || "Streaming synthesis error";
           } else if (parsed.delta) {
             receivedAny = true;
-            turn.finalReply += parsed.delta;
+            var delta = parsed.delta;
+            // If continuing inside an open fence, strip accidental repeated opening ```lang line
+            if (!contChecked) {
+              contBufPrefix += delta;
+              if (contBufPrefix.indexOf("\n") !== -1 || contBufPrefix.length > 24) {
+                delta = contBufPrefix.replace(/^\s*```[a-zA-Z0-9_+#.-]*\s*\n/, "");
+                contBufPrefix = "";
+                contChecked = true;
+              } else {
+                continue;
+              }
+            }
+            turn.finalReply += delta;
             var now = Date.now();
             if (now - lastTick > 75) {
               lastTick = now;
               var bEl = document.getElementById("cs-turn-body-" + turnIdx);
               if (bEl && typeof renderMarkdown === "function") {
-                bEl.innerHTML = renderMarkdown(sanitizeCodeMarkdown(turn.finalReply), turnIdx);
-                var sc = document.getElementById("csScroll");
-                if (sc) sc.scrollTop = sc.scrollHeight;
+                var wasNearBottom = isCodeStudioNearBottom();
+                // Pass isTransient = true so streaming NEVER pollutes state.codeBlockRegistry!
+                bEl.innerHTML = renderMarkdown(sanitizeCodeMarkdown(turn.finalReply), turnIdx, true);
+                if (wasNearBottom) {
+                  var sc = document.getElementById("csScroll");
+                  if (sc) sc.scrollTop = sc.scrollHeight;
+                }
               }
             }
           }
@@ -718,11 +1020,15 @@ async function streamCodeSynthesisIntoTurn(turn, turnIdx, payload, signal) {
       }
     }
   }
-  return receivedAny;
+  if (!contChecked && contBufPrefix) {
+    turn.finalReply += contBufPrefix.replace(/^\s*```[a-zA-Z0-9_+#.-]*\s*\n/, "");
+  }
+  return { ok: receivedAny, error: streamErrMsg };
 }
 
 async function sendCodeStudioPrompt() {
   if (codeStudioState.isBusy) return;
+  loadCodeStudioData();
   var proj = getActiveCodeProject();
   if (!proj) return;
   var inp = document.getElementById("csPromptInput");
@@ -735,7 +1041,7 @@ async function sendCodeStudioPrompt() {
   renderCodeStudioAttachments();
   if (inp) {
     inp.value = "";
-    inp.style.height = "auto";
+    setCodeStudioComposerExpanded(false, false);
   }
 
   var images = [];
@@ -752,6 +1058,8 @@ async function sendCodeStudioPrompt() {
     attachments: atts.map(function(x) { return { name: x.name, kind: x.kind }; }),
     stage: "workers",
     workers: [],
+    critiqueText: "",
+    critiqueModel: "",
     finalReply: "",
     synthModelUsed: "",
     verifiedPass: false,
@@ -874,12 +1182,13 @@ async function sendCodeStudioPrompt() {
 
     var validDrafts = turn.workers.filter(function(w) { return w.status === "done" && w.text; });
     if (validDrafts.length === 0) {
-      turn.error = state.lang === "en"
-        ? "All coding models failed to respond. Check your active API keys in Settings -> API Keys."
-        : "Semua model coding gagal merespons. Periksa API Key aktif di Pengaturan -> API Key.";
+      var firstErr = (turn.workers[0] && turn.workers[0].error) ? (" (" + turn.workers[0].error + ")") : "";
+      turn.error = (state.lang === "en"
+        ? "All coding models failed to respond. Check your active API keys in Settings -> API Key."
+        : "Semua model coding gagal merespons. Periksa API Key aktif di Pengaturan -> API Key.") + firstErr;
       turn.stage = "done";
     } else {
-      // 3. Cross-verification pass (Peer Review)
+      // 3. Cross-verification pass (Peer Review) — exact worker.js contract!
       var critiques = [];
       if (codeStudioState.config.autoVerifyPass && validDrafts.length >= 2 && !signal.aborted) {
         turn.stage = "verifying";
@@ -890,32 +1199,49 @@ async function sendCodeStudioPrompt() {
             headers: apiHeaders(),
             signal: signal,
             body: JSON.stringify(Object.assign({
-              prompt: prompt,
-              drafts: validDrafts.map(function(w) { return { model: w.usedModel, role: w.role, text: w.text }; }),
-              reviewerProvider: "auto",
-              reviewerModel: "auto",
+              prompt: curText,
+              reviewerIdx: 0,
+              provider: "auto",
+              model: "auto",
+              inputCapability: images.length > 0 ? "vision" : "code",
+              drafts: validDrafts.map(function(w) { return { provider: w.provider, usedModel: w.usedModel, role: w.role, text: w.text }; }),
               lang: state.lang,
               clientTimeContext: clientTimeCtx,
+              temperature: codeStudioState.config.temperature,
               reasoningEffort: turn.reasoning
             }, kPay))
           });
           if (prResp.ok) {
             var prData = await prResp.json();
-            if (prData && prData.critique) {
-              critiques.push({ model: prData.usedModel || "Reviewer", text: prData.critique });
+            var critBody = (prData && (prData.text || prData.critique)) || "";
+            if (critBody) {
+              var revModel = prData.reviewerModel || prData.usedModel || "Reviewer";
+              critiques.push({ reviewerModel: revModel, text: critBody });
+              turn.critiqueText = critBody;
+              turn.critiqueModel = revModel;
               turn.verifiedPass = true;
             }
           }
         } catch (_) {}
       }
 
-      // 4. Final Verified Code Synthesis (SSE Live Stream)
+      // 4. Final Verified Code Synthesis (SSE Live Stream) — exact worker.js contract WITH `prompt`!
       turn.stage = "synthesizing";
       renderCodeStudioThread(true);
-      await streamCodeSynthesisIntoTurn(turn, turnIdx, Object.assign({
+      var synPrompt = curText;
+      if (historyMsgs.length > 1) {
+        var ctxLines = [];
+        for (var ci = 0; ci < historyMsgs.length - 1; ci++) {
+          ctxLines.push((historyMsgs[ci].role === "user" ? "User: " : "Assistant: ") + String(historyMsgs[ci].content || "").slice(0, 2200));
+        }
+        synPrompt = "Konteks Giliran Sebelumnya:\n" + ctxLines.join("\n\n") + "\n\nPermintaan Aktif:\n" + curText;
+      }
+
+      var synRes = await streamCodeSynthesisIntoTurn(turn, turnIdx, Object.assign({
         mode: turn.verifiedPass ? "debate" : "council",
+        prompt: synPrompt,
+        images: images,
         inputCapability: images.length > 0 ? "vision" : "code",
-        messages: historyMsgs,
         systemPrompt: sysPrompt,
         clientTimeContext: clientTimeCtx,
         lang: state.lang,
@@ -924,9 +1250,11 @@ async function sendCodeStudioPrompt() {
         seamlessAutoContinue: true,
         synthesizerProvider: "auto",
         synthesizerModel: "auto",
-        drafts: validDrafts.map(function(w) { return { model: w.usedModel, role: w.role, text: w.text }; }),
+        drafts: validDrafts.map(function(w) {
+          return { provider: w.provider || "auto", usedModel: w.usedModel || w.requestedModel || "model", role: w.role || "Coding Specialist", text: w.text };
+        }),
         critiques: critiques
-      }, kPay), signal);
+      }, kPay), signal, false);
 
       // 5. Auto-continue if code fence was left unclosed (prevents truncated code blocks!)
       if (!signal.aborted && turn.finalReply && hasUnclosedCodeFence(turn.finalReply)) {
@@ -934,7 +1262,7 @@ async function sendCodeStudioPrompt() {
         renderCodeStudioThread(false);
         var contMsgs = historyMsgs.concat([
           { role: "assistant", content: turn.finalReply.slice(-12000) },
-          { role: "user", content: "Lanjutkan persis dari karakter terakhir yang terpotong tanpa mengulang kode sebelumnya, dan tutup semua blok kode (```) hingga selesai tuntas." }
+          { role: "user", content: "Lanjutkan persis dari karakter terakhir yang terpotong tanpa mengulang kode atau pembuka ``` sebelumnya, dan tutup semua blok kode (```) hingga selesai tuntas." }
         ]);
         await streamCodeSynthesisIntoTurn(turn, turnIdx, Object.assign({
           mode: "fast",
@@ -948,15 +1276,19 @@ async function sendCodeStudioPrompt() {
           seamlessAutoContinue: true,
           synthesizerProvider: "auto",
           synthesizerModel: "auto"
-        }, kPay), signal);
+        }, kPay), signal, true);
       }
 
       if (!turn.finalReply) {
         turn.finalReply = validDrafts[0].text;
-        turn.synthModelUsed = validDrafts[0].usedModel + " (Fallback)";
+        turn.synthModelUsed = (validDrafts[0].usedModel || "AI") + " (Fallback)";
+        if (synRes && synRes.error) {
+          showToast("Synthesis fallback: " + synRes.error);
+        }
       }
 
-      var extracted = extractCodeFilesFromMarkdown(sanitizeCodeMarkdown(turn.finalReply));
+      // Extract files from RAW finalReply BEFORE fence sanitization so filename hints are preserved!
+      var extracted = extractCodeFilesFromMarkdown(turn.finalReply);
       if (extracted.length > 0) proj.files = extracted;
       turn.stage = "done";
     }
@@ -1022,32 +1354,29 @@ function renderCodeStudioThread(scrollBottom) {
   var proj = getActiveCodeProject();
   if (!proj) return;
 
+  // Reset shared registries cleanly before full render so code block indices & diffs stay exact!
+  if (typeof state !== "undefined") {
+    state.codeBlockRegistry = [];
+    state.lastCodeByLang = {};
+    state.mermaidRegistry = [];
+  }
+
   if (!proj.turns || proj.turns.length === 0) {
-    var isEn = state.lang === "en";
-    var s1p = isEn
-      ? "Design the complete architecture, file structure, and data flow for this project before writing code."
-      : "Rancang arsitektur lengkap, struktur file, dan skema data untuk proyek ini sebelum mulai coding.";
-    var s2p = isEn
-      ? "Build a complete, responsive, standalone Web App (HTML, CSS, JS) with clean UI and zero bugs."
-      : "Bangun aplikasi web modern lengkap (HTML, CSS, JS murni) yang responsif, siap pakai, dan bebas bug.";
-    var s3p = isEn
-      ? "Build the complete architecture and main screen implementation for an Android app (Kotlin Jetpack Compose / Flutter) with clean state management."
-      : "Buatkan arsitektur dan implementasi lengkap layar utama aplikasi Android (Kotlin Jetpack Compose / Flutter) dengan state management bersih.";
-    var s4p = isEn
-      ? "Audit the following code, find the exact root cause of the bug, and provide a verified complete fix:"
-      : "Audit kode berikut, temukan akar masalah bug/bottleneck, dan berikan perbaikan lengkap yang terverifikasi:";
+    var starters = getCodeStudioStarters();
+    var cardsHtml = "";
+    for (var s = 0; s < starters.length; s++) {
+      cardsHtml += '<button type="button" class="starter-card" onclick="applyCodeStudioStarterByIdx(' + s + ')">'
+        + '<span class="starter-t">' + escapeHtml(starters[s].title) + '</span>'
+        + '<span class="starter-d">' + escapeHtml(starters[s].desc) + '</span>'
+        + '</button>';
+    }
 
     thread.innerHTML =
       '<div class="cs-empty-hero">'
       + '<div class="cs-empty-badge">' + ICONS.code + '<span>' + escapeHtml(csT("csTitle", "Code Studio")) + '</span></div>'
       + '<h2>' + escapeHtml(proj.name) + '</h2>'
       + '<p>Stack: <strong>' + escapeHtml(proj.stack) + '</strong> &bull; ' + escapeHtml(csT("csHeroSub", "")) + '</p>'
-      + '<div class="starter-grid">'
-      +   '<button type="button" class="starter-card" onclick="applyCodeStudioStarter(\'planning\', ' + JSON.stringify(s1p) + ')"><span class="starter-t">' + escapeHtml(csT("csStarter1T", "1. Planning Arsitektur")) + '</span><span class="starter-d">' + escapeHtml(csT("csStarter1D", "")) + '</span></button>'
-      +   '<button type="button" class="starter-card" onclick="applyCodeStudioStarter(\'execute\', ' + JSON.stringify(s2p) + ')"><span class="starter-t">' + escapeHtml(csT("csStarter2T", "2. Eksekusi Web App")) + '</span><span class="starter-d">' + escapeHtml(csT("csStarter2D", "")) + '</span></button>'
-      +   '<button type="button" class="starter-card" onclick="applyCodeStudioStarter(\'execute\', ' + JSON.stringify(s3p) + ')"><span class="starter-t">' + escapeHtml(csT("csStarter3T", "3. Bangun Aplikasi Android")) + '</span><span class="starter-d">' + escapeHtml(csT("csStarter3D", "")) + '</span></button>'
-      +   '<button type="button" class="starter-card" onclick="applyCodeStudioStarter(\'debug\', ' + JSON.stringify(s4p) + ')"><span class="starter-t">' + escapeHtml(csT("csStarter4T", "4. Debugging & Audit")) + '</span><span class="starter-d">' + escapeHtml(csT("csStarter4D", "")) + '</span></button>'
-      + '</div>'
+      + '<div class="starter-grid">' + cardsHtml + '</div>'
       + '</div>';
     return;
   }
@@ -1061,6 +1390,7 @@ function renderCodeStudioThread(scrollBottom) {
   for (var i = 0; i < proj.turns.length; i++) {
     var tn = proj.turns[i];
     var mLbl = modeLabels[tn.mode] || modeLabels.execute;
+    var isWorking = tn.stage && tn.stage !== "done";
     var statusTxt = tn.stage === "workers"
       ? (tn.workers.length + " AI Coding (" + mLbl + ")...")
       : (tn.stage === "verifying"
@@ -1072,38 +1402,78 @@ function renderCodeStudioThread(scrollBottom) {
             : (mLbl + (tn.synthModelUsed ? (" • " + tn.synthModelUsed) : "") + (tn.verifiedPass ? " • Verified" : "") + (tn.totalMs ? (" • " + (tn.totalMs / 1000).toFixed(1) + "s") : "")))));
 
     var workerChips = "";
+    var traceRows = "";
     if (Array.isArray(tn.workers) && tn.workers.length > 0) {
       workerChips = '<div class="worker-chips">';
       for (var wi = 0; wi < tn.workers.length; wi++) {
         var wk = tn.workers[wi];
         var cls = wk.status === "done" ? "done" : (wk.status === "error" ? "fail" : "");
-        workerChips += '<span class="worker-chip ' + cls + '">' + escapeHtml((wk.usedModel || wk.requestedModel || "Auto").split("/").pop()) + '</span>';
+        var shortModel = (wk.usedModel || wk.requestedModel || "Auto").split("/").pop();
+        workerChips += '<span class="worker-chip ' + cls + '" title="' + escapeHtml(wk.error || wk.role || shortModel) + '">' + escapeHtml(shortModel) + '</span>';
+        traceRows += '<div class="cs-trace-item ' + cls + '">'
+          + '<div class="cs-trace-head"><strong>' + escapeHtml(shortModel) + '</strong><span>' + escapeHtml((wk.provider || "auto").toUpperCase() + " • " + (wk.status === "done" ? "OK" : (wk.status === "error" ? "Error" : "Loading"))) + '</span></div>'
+          + '<div class="cs-trace-role">' + escapeHtml(wk.role || "") + '</div>'
+          + (wk.error ? ('<div class="cs-trace-err">' + escapeHtml(wk.error) + '</div>') : '')
+          + '</div>';
       }
       workerChips += '</div>';
     }
+    if (tn.critiqueText) {
+      traceRows += '<div class="cs-trace-item done">'
+        + '<div class="cs-trace-head"><strong>Peer-Review Audit (' + escapeHtml((tn.critiqueModel || "Reviewer").split("/").pop()) + ')</strong><span>Verified</span></div>'
+        + '<div class="cs-trace-critique">' + escapeHtml(tn.critiqueText.slice(0, 900)) + '</div>'
+        + '</div>';
+    }
 
+    var traceOpen = Boolean(codeStudioState.openTraceTurns[i]);
     var safeMd = sanitizeCodeMarkdown(tn.finalReply);
     var bodyHtml = tn.error
       ? ('<div class="cs-err-box">' + escapeHtml(tn.error) + '</div>')
-      : (safeMd ? (typeof renderMarkdown === "function" ? renderMarkdown(safeMd, i) : escapeHtml(safeMd)) : '<div class="card-sub">...</div>');
+      : (safeMd ? (typeof renderMarkdown === "function" ? renderMarkdown(safeMd, i, false) : escapeHtml(safeMd)) : '<div class="card-sub">...</div>');
+
+    var attTags = "";
+    if (Array.isArray(tn.attachments) && tn.attachments.length > 0) {
+      attTags = '<div class="cs-turn-atts">';
+      for (var ai = 0; ai < tn.attachments.length; ai++) {
+        attTags += '<span class="cs-turn-att-pill">' + (tn.attachments[ai].kind === "image" ? ICONS.image : ICONS.code) + '<span>' + escapeHtml(tn.attachments[ai].name) + '</span></span>';
+      }
+      attTags += '</div>';
+    }
+
+    var actionsHtml = !isWorking
+      ? ('<div class="msg-actions cs-turn-actions">'
+        + (tn.finalReply ? '<button type="button" class="icon-action-btn" onclick="copyCodeStudioTurnReply(' + i + ')" title="' + escapeHtml(csT("csCopyReply", "Salin Jawaban")) + '" aria-label="' + escapeHtml(csT("csCopyReply", "Salin Jawaban")) + '">' + ICONS.copy + '</button>' : '')
+        + '<button type="button" class="icon-action-btn" onclick="retryCodeStudioTurn(' + i + ')" title="' + escapeHtml(csT("csRetryTurn", "Ulangi")) + '" aria-label="' + escapeHtml(csT("csRetryTurn", "Ulangi")) + '">' + ICONS.refresh + '</button>'
+        + '<button type="button" class="icon-action-btn" onclick="deleteCodeStudioTurn(' + i + ')" title="' + escapeHtml(csT("ttsPackDeleteBtn", "Hapus")) + '" aria-label="' + escapeHtml(csT("ttsPackDeleteBtn", "Hapus")) + '">' + ICONS.trash + '</button>'
+        + '</div>')
+      : '';
 
     html +=
       '<div class="turn-group">'
       + '<div class="msg-user-row">'
-      +   '<div class="msg-user-bubble"><span class="cs-turn-mode-tag">' + escapeHtml(mLbl) + '</span> ' + escapeHtml(tn.prompt) + '</div>'
+      +   '<div class="msg-user-bubble"><span class="cs-turn-mode-tag">' + escapeHtml(mLbl) + '</span> ' + escapeHtml(tn.prompt) + attTags + '</div>'
       + '</div>'
       + '<div class="msg-ai-row">'
       +   '<div class="ai-content-col">'
       +     '<div class="process-box">'
-      +       '<div class="process-toggle"><span class="process-left">' + (tn.stage !== "done" ? '<span class="spinner"></span>' : ICONS.code) + '<span>' + escapeHtml(statusTxt) + '</span></span></div>'
+      +       '<button type="button" id="cs-trace-btn-' + i + '" class="process-toggle cs-process-btn" aria-expanded="' + (traceOpen ? "true" : "false") + '" onclick="toggleCodeStudioTrace(' + i + ')">'
+      +         '<span class="process-left">' + (isWorking ? '<span class="spinner"></span>' : ICONS.code) + '<span>' + escapeHtml(statusTxt) + '</span></span>'
+      +         (traceRows ? '<span class="cs-trace-chev">' + ICONS.chevDown + '</span>' : '')
+      +       '</button>'
       +       workerChips
+      +       (traceRows ? ('<div id="cs-trace-' + i + '" class="cs-trace-panel' + (traceOpen ? " open" : "") + '">' + traceRows + '</div>') : '')
       +     '</div>'
       +     '<div id="cs-turn-body-' + i + '" class="ai-final-body">' + bodyHtml + '</div>'
+      +     actionsHtml
       +   '</div>'
       + '</div>'
       + '</div>';
   }
   thread.innerHTML = html;
+
+  if (typeof renderPendingMermaid === "function" && typeof state !== "undefined" && state.mermaidRegistry && state.mermaidRegistry.length > 0) {
+    renderPendingMermaid(0);
+  }
 
   if (scrollBottom) {
     var sc = document.getElementById("csScroll");
@@ -1132,8 +1502,10 @@ function renderCodeStudioView(scrollBottom) {
 
   var metaEl = document.getElementById("csActiveProjectMeta");
   if (metaEl && proj) {
+    var hasTurns = Array.isArray(proj.turns) && proj.turns.length > 0;
     metaEl.innerHTML =
       '<span class="cs-stack-badge">' + escapeHtml(proj.stack) + '</span>'
+      + (hasTurns ? '<button type="button" class="btn btn-ghost btn-icon-sm" onclick="clearActiveCodeProjectTurns()" title="' + escapeHtml(csT("csClearProj", "Bersihkan Riwayat")) + '" aria-label="' + escapeHtml(csT("csClearProj", "Bersihkan Riwayat")) + '">' + ICONS.refresh + '</button>' : '')
       + '<button type="button" class="btn btn-ghost btn-icon-sm" onclick="openNewCodeProjectModal(true)" title="' + escapeHtml(csT("csEditProj", "Edit")) + '" aria-label="' + escapeHtml(csT("csEditProj", "Edit")) + '">' + ICONS.edit + '</button>'
       + '<button type="button" class="btn btn-ghost btn-icon-sm" onclick="deleteCodeProjectById(\'' + escapeHtml(proj.id) + '\')" title="' + escapeHtml(csT("csDelProj", "Hapus")) + '" aria-label="' + escapeHtml(csT("csDelProj", "Hapus")) + '">' + ICONS.trash + '</button>';
   }
@@ -1141,15 +1513,15 @@ function renderCodeStudioView(scrollBottom) {
   var filesBar = document.getElementById("csFilesBar");
   if (filesBar && proj) {
     if (Array.isArray(proj.files) && proj.files.length > 0) {
-      var hasWeb = proj.files.some(function(f) { return f.lang === "html" || f.lang === "css" || f.lang === "js" || f.lang === "javascript"; });
+      var hasWeb = proj.files.some(function(f) { return f.lang === "html" || f.lang === "htm" || f.lang === "css" || f.lang === "js" || f.lang === "javascript" || f.lang === "svg"; });
       var fHtml = '<div class="cs-files-scroll">';
       fHtml += '<span class="cs-files-label">' + ICONS.code + '<span>' + escapeHtml(csT("csFilesLabel", "File Hasil")) + ' (' + proj.files.length + '):</span></span>';
       for (var fi = 0; fi < proj.files.length; fi++) {
         var f = proj.files[fi];
         fHtml += '<span class="cs-file-chip">'
           + '<strong>' + escapeHtml(f.name) + '</strong>'
-          + '<button type="button" onclick="copyCodeStudioFile(' + fi + ')" title="Copy">' + ICONS.copy + '</button>'
-          + '<button type="button" onclick="downloadCodeStudioFile(' + fi + ')" title="Download">' + ICONS.download + '</button>'
+          + '<button type="button" onclick="copyCodeStudioFile(' + fi + ')" title="Copy" aria-label="Copy ' + escapeHtml(f.name) + '">' + ICONS.copy + '</button>'
+          + '<button type="button" onclick="downloadCodeStudioFile(' + fi + ')" title="Download" aria-label="Download ' + escapeHtml(f.name) + '">' + ICONS.download + '</button>'
           + '</span>';
       }
       fHtml += '</div>';
@@ -1172,6 +1544,8 @@ function renderCodeStudioView(scrollBottom) {
   if (sendBtn && !sendBtn.innerHTML) sendBtn.innerHTML = ICONS.send;
   var stopBtn = document.getElementById("csStopBtn");
   if (stopBtn && !stopBtn.innerHTML) stopBtn.innerHTML = ICONS.stop;
+  var expBtn = document.getElementById("csExpandInputBtn");
+  if (expBtn && !expBtn.innerHTML) expBtn.innerHTML = codeStudioState.composerExpanded ? ICONS.minimize : ICONS.expand;
 
   renderCodeStudioControls();
   renderCodeStudioAttachments();
@@ -1205,7 +1579,7 @@ function renderCodeStudioSettingsUI() {
   }
 }
 
-function saveCodeStudioConfigFromSettings() {
+function saveCodeStudioConfigFromSettings(silent) {
   var wc = document.getElementById("csCfgWorkerCount");
   var dr = document.getElementById("csCfgReasoning");
   var tp = document.getElementById("csCfgTemp");
@@ -1218,5 +1592,5 @@ function saveCodeStudioConfigFromSettings() {
   if (cr) codeStudioState.config.customRules = String(cr.value || "").trim().slice(0, 1200);
   codeStudioState.reasoning = codeStudioState.config.defaultReasoning;
   saveCodeStudioData();
-  showToast(csT("csSavedToast", "Pengaturan Code Studio disimpan!"));
+  if (!silent) showToast(csT("csSavedToast", "Pengaturan Code Studio disimpan!"));
 }

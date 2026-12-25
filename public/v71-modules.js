@@ -2416,7 +2416,7 @@ function getOrCreateTtsWorker() {
   if (_ttsWorker) return _ttsWorker;
   if (typeof Worker === "undefined") return null;
   try {
-    _ttsWorker = new Worker("/tts-worker.js?v=7.7.2");
+    _ttsWorker = new Worker("/tts-worker.js?v=7.8.2");
     _ttsWorker.onmessage = function(ev) {
       var msg = ev.data || {};
       var p = _ttsWorkerPending[msg.reqId];

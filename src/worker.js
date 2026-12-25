@@ -151,7 +151,7 @@ async function handleApiRequest(request, env, url) {
       };
       return jsonRes({
         ok: true,
-        version: "7.7.2",
+        version: "7.8.2",
         vaultSecretConfigured: Boolean(env.VAULT_ENCRYPTION_KEY && String(env.VAULT_ENCRYPTION_KEY).trim()),
         openrouterConfigured: envKeyCounts.openrouter > 0,
         groqConfigured: envKeyCounts.groq > 0,
