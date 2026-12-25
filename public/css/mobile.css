@@ -852,7 +852,7 @@ html[data-surface="glass"][data-theme="light"] .settings-card {
   .cselect-opt:active,
   .msh-row:active,
   .msh-profile-card:active,
-  body.mobile-settings-detail .settings-tab-panel.active {
+  body.is-mobile-settings-detail .settings-tab-panel.active {
     animation: none !important;
     transition: none !important;
     transform: none;
@@ -862,35 +862,35 @@ html[data-surface="glass"][data-theme="light"] .settings-card {
 /* ============================================================================
    MOBILE GEMINI-STYLE GROUPED SETTINGS HUB & SEAMLESS SUB-PAGES (<= 820px)
    ============================================================================ */
-.mobile-settings-hub {
+#mobileSettingsHub {
   display: none;
   flex-direction: column;
   gap: 16px;
   padding: 4px 0 18px;
 }
-body.mobile-settings-hub .mobile-settings-hub {
+body.is-mobile-settings-hub #mobileSettingsHub {
   display: flex;
 }
-body.mobile-settings-hub #viewSettings .page-hero,
-body.mobile-settings-hub #viewSettings #settingsTabs,
-body.mobile-settings-hub #viewSettings .settings-tab-panel,
-body.mobile-settings-hub #viewSettings #settingsSaveBar {
+body.is-mobile-settings-hub #viewSettings .page-hero,
+body.is-mobile-settings-hub #viewSettings #settingsTabs,
+body.is-mobile-settings-hub #viewSettings .settings-tab-panel,
+body.is-mobile-settings-hub #viewSettings #settingsSaveBar {
   display: none !important;
 }
 
 /* Hide desktop hero & 6-icon tab grid when inside a focused mobile sub-page */
-body.mobile-settings-detail #viewSettings .page-hero,
-body.mobile-settings-detail #viewSettings #settingsTabs {
+body.is-mobile-settings-detail #viewSettings .page-hero,
+body.is-mobile-settings-detail #viewSettings #settingsTabs {
   display: none !important;
 }
-body.mobile-settings-detail[data-mobile-settings-sec="usage"] #viewSettings #settingsSaveBar {
+body.is-mobile-settings-detail[data-mobile-settings-sec="usage"] #viewSettings #settingsSaveBar {
   display: none !important;
 }
 /* Split Appearance vs Workspace cleanly on Mobile without touching Desktop */
-body.mobile-settings-detail[data-mobile-settings-sec="appearance"] #stab-appearance .settings-card[data-mcat="workspace"] {
+body.is-mobile-settings-detail[data-mobile-settings-sec="appearance"] #stab-appearance .settings-card[data-mcat="workspace"] {
   display: none !important;
 }
-body.mobile-settings-detail[data-mobile-settings-sec="workspace"] #stab-appearance .settings-card[data-mcat="appearance"] {
+body.is-mobile-settings-detail[data-mobile-settings-sec="workspace"] #stab-appearance .settings-card[data-mcat="appearance"] {
   display: none !important;
 }
 
@@ -898,14 +898,14 @@ body.mobile-settings-detail[data-mobile-settings-sec="workspace"] #stab-appearan
   from { opacity: 0; transform: translateX(12px); }
   to { opacity: 1; transform: translateX(0); }
 }
-html[dir="rtl"] .mobile-settings-detail .settings-tab-panel.active {
+html[dir="rtl"] body.is-mobile-settings-detail .settings-tab-panel.active {
   animation-name: mobileSubSlideInRtl;
 }
 @keyframes mobileSubSlideInRtl {
   from { opacity: 0; transform: translateX(-12px); }
   to { opacity: 1; transform: translateX(0); }
 }
-body.mobile-settings-detail .settings-tab-panel.active {
+body.is-mobile-settings-detail .settings-tab-panel.active {
   animation: mobileSubSlideIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 

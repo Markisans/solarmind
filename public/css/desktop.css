@@ -184,8 +184,8 @@ html[data-surface="glass"] .preview-head {
 .mobile-top-mode-wrap,
 .mobile-tools-btn,
 .mobile-only-btn,
-.mobile-settings-hub,
-.mobile-settings-subhead {
+#mobileSettingsHub,
+#mobileSettingsSubHeader {
   display: none !important;
 }
 

@@ -1644,7 +1644,7 @@ function navigateTo(view, subTab) {
 }
 
 function handleTopBackAction() {
-  if (state.view === "settings" && window.innerWidth <= 820 && document.body.classList.contains("mobile-settings-detail")) {
+  if (state.view === "settings" && window.innerWidth <= 820 && document.body.classList.contains("is-mobile-settings-detail")) {
     if (typeof closeMobileSettingsDetail === "function") {
       closeMobileSettingsDetail();
       return;

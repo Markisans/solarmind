@@ -356,7 +356,7 @@ function setupVisualViewportSync() {
       resetMobileSettingsClasses();
     } else {
       closeHistoryItemMenuOnly();
-      if (state.view === "settings" && !document.body.classList.contains("mobile-settings-hub") && !document.body.classList.contains("mobile-settings-detail")) {
+      if (state.view === "settings" && !document.body.classList.contains("is-mobile-settings-hub") && !document.body.classList.contains("is-mobile-settings-detail")) {
         syncMobileSettingsView(null);
       }
     }
@@ -551,8 +551,8 @@ function openMobileSettingsSection(sectionId) {
   switchSettingsTab(tabTarget);
 
   if (nodes.hub) nodes.hub.style.display = "none";
-  document.body.classList.remove("mobile-settings-hub");
-  document.body.classList.add("mobile-settings-detail");
+  document.body.classList.remove("is-mobile-settings-hub");
+  document.body.classList.add("is-mobile-settings-detail");
   document.body.setAttribute("data-mobile-settings-sec", _mobileSettingsSection);
 
   var subHead = nodes.subHead || document.getElementById("mobileSettingsSubHeader");
@@ -580,7 +580,7 @@ function openMobileSettingsSection(sectionId) {
 
 function closeMobileSettingsDetail() {
   _mobileSettingsSection = null;
-  document.body.classList.remove("mobile-settings-detail");
+  document.body.classList.remove("is-mobile-settings-detail");
   document.body.removeAttribute("data-mobile-settings-sec");
   var subHead = document.getElementById("mobileSettingsSubHeader");
   if (subHead) subHead.style.display = "none";
@@ -590,11 +590,11 @@ function closeMobileSettingsDetail() {
     var hub = document.getElementById("mobileSettingsHub");
     if (ok && hub && hub.children.length > 0) {
       hub.style.display = "flex";
-      document.body.classList.add("mobile-settings-hub");
+      document.body.classList.add("is-mobile-settings-hub");
       var scrollEl = document.querySelector("#viewSettings .page-scroll");
       if (scrollEl) scrollEl.scrollTop = 0;
     } else {
-      document.body.classList.remove("mobile-settings-hub");
+      document.body.classList.remove("is-mobile-settings-hub");
     }
   }
   triggerMobileHaptic("light");
@@ -615,7 +615,7 @@ function syncMobileSettingsView(directSubTab) {
 
 function resetMobileSettingsClasses() {
   _mobileSettingsSection = null;
-  document.body.classList.remove("mobile-settings-hub", "mobile-settings-detail");
+  document.body.classList.remove("is-mobile-settings-hub", "is-mobile-settings-detail");
   document.body.removeAttribute("data-mobile-settings-sec");
   var hub = document.getElementById("mobileSettingsHub");
   if (hub) hub.style.display = "";
