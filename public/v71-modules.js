@@ -3016,6 +3016,66 @@ function onReduceTransChange(checked) {
 
 
 
+/* v7.7.6 Friendly Settings Tabs & Labels i18n Pack */
+(function extendV776SettingsI18n() {
+  if (typeof I18N === "undefined") return;
+  var _p = {
+    id: Object.assign(I18N.id || {}, {
+      tabAi: "Gaya AI",
+      tabModels: "Model AI",
+      tabWorkspace: "Workspace",
+      tabSecurity: "API Key",
+      tabUsage: "Kuota",
+      scaleSectionTitle: "Ukuran Teks & Tata Letak",
+      folderSectionTitle: "Folder & Label Chat",
+      ttsPackTitle: "Suara Baca Otomatis (Offline)",
+      userMemTitle: "Memori Tentang Saya",
+      healthTitle: "Tes Kecepatan & Status Model",
+      cooldownTitle: "Status Limit & Pemulihan Model",
+      accountSectionTitle: "Profil & Keamanan Akun",
+      passkeyCardTitle: "Login Sidik Jari / Wajah (Android)",
+      adminUsersTitle: "Kelola Pengguna (Admin)",
+      dataSectionTitle: "Cadangan & Sinkronisasi Data",
+      tempLabel: "Kreativitas Jawaban (Temperature)"
+    }),
+    en: Object.assign(I18N.en, {
+      tabAi: "AI Style",
+      tabModels: "AI Models",
+      tabWorkspace: "Workspace",
+      tabSecurity: "API Keys",
+      tabUsage: "Usage",
+      themeSectionTitle: "Theme & Colors",
+      scaleSectionTitle: "Text Size & Layout",
+      folderSectionTitle: "Chat Folders & Labels",
+      ttsPackTitle: "Offline Read-Aloud Voices",
+      userMemTitle: "Memory About Me",
+      personTitle: "AI Response Style",
+      sysSectionTitle: "Custom Instructions & Presets",
+      tplSectionTitle: "Quick Command Templates (\"/\")",
+      workersLabel: "AI Models & Final Synthesizer",
+      healthTitle: "Model Speed & Health Check",
+      cooldownTitle: "Rate Limit & Cooldown Status",
+      apiSectionTitle: "AI Platform API Keys",
+      accountSectionTitle: "Account Profile & Security",
+      passkeyCardTitle: "Fingerprint / Face Login (Android)",
+      adminUsersTitle: "Manage Users (Admin)",
+      dataSectionTitle: "Data Backup & Sync"
+    })
+  };
+  var extraTabs = {
+    es: { tabModels: "Modelos IA", tabWorkspace: "Espacio", tabSecurity: "API Keys", tabUsage: "Cuota" },
+    ar: { tabModels: "نماذج AI", tabWorkspace: "مساحة العمل", tabSecurity: "مفاتيح API", tabUsage: "الحصة" },
+    zh: { tabModels: "AI 模型", tabWorkspace: "工作区", tabSecurity: "API 密钥", tabUsage: "用量" },
+    ja: { tabModels: "AIモデル", tabWorkspace: "ワークスペース", tabSecurity: "APIキー", tabUsage: "利用量" },
+    fr: { tabModels: "Modèles IA", tabWorkspace: "Espace", tabSecurity: "Clés API", tabUsage: "Quota" },
+    de: { tabModels: "KI-Modelle", tabWorkspace: "Workspace", tabSecurity: "API-Keys", tabUsage: "Kontingent" },
+    ko: { tabModels: "AI 모델", tabWorkspace: "워크스페이스", tabSecurity: "API 키", tabUsage: "사용량" }
+  };
+  for (var xk in extraTabs) {
+    if (I18N[xk]) Object.assign(I18N[xk], extraTabs[xk]);
+  }
+})();
+
 /* v7.7.2 Confirmation Dialogs i18n Pack */
 (function extendV772ConfirmI18n() {
   var idPack = {

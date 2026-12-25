@@ -46,9 +46,9 @@
       } catch(_) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/base.css?v=7.7.5" />
-  <link rel="stylesheet" href="/css/desktop.css?v=7.7.5" media="(min-width: 821px)" />
-  <link rel="stylesheet" href="/css/mobile.css?v=7.7.5" media="(max-width: 820.98px)" />
+  <link rel="stylesheet" href="/css/base.css?v=7.7.6" />
+  <link rel="stylesheet" href="/css/desktop.css?v=7.7.6" media="(min-width: 821px)" />
+  <link rel="stylesheet" href="/css/mobile.css?v=7.7.6" media="(max-width: 820.98px)" />
 </head>
 <body>
   <div id="appShell" class="app-shell">
@@ -396,19 +396,31 @@
               </button>
             </div>
 
-            <!-- 6 Clean Settings Category Tabs -->
+            <!-- 8 Focused Settings Category Tabs -->
             <div class="settings-tabs-bar" id="settingsTabs" role="tablist">
               <button type="button" class="stab-btn active" data-stab="appearance" onclick="switchSettingsTab('appearance')" title="Tampilan" aria-label="Tampilan">
                 <span id="stabIconAppearance" class="ico-slot"></span>
                 <span data-i18n="tabAppearance">Tampilan</span>
               </button>
-              <button type="button" class="stab-btn" data-stab="ai" onclick="switchSettingsTab('ai')" title="Otak &amp; Preset AI" aria-label="Otak &amp; Preset AI">
+              <button type="button" class="stab-btn" data-stab="ai" onclick="switchSettingsTab('ai')" title="Gaya AI" aria-label="Gaya AI">
                 <span id="stabIconAi" class="ico-slot"></span>
-                <span data-i18n="tabAi">Otak & Preset AI</span>
+                <span data-i18n="tabAi">Gaya AI</span>
               </button>
-              <button type="button" class="stab-btn" data-stab="security" onclick="switchSettingsTab('security')" title="Koneksi" aria-label="Koneksi">
+              <button type="button" class="stab-btn" data-stab="models" onclick="switchSettingsTab('models')" title="Model AI" aria-label="Model AI">
+                <span id="stabIconModels" class="ico-slot"></span>
+                <span data-i18n="tabModels">Model AI</span>
+              </button>
+              <button type="button" class="stab-btn" data-stab="workspace" onclick="switchSettingsTab('workspace')" title="Workspace" aria-label="Workspace">
+                <span id="stabIconWorkspace" class="ico-slot"></span>
+                <span data-i18n="tabWorkspace">Workspace</span>
+              </button>
+              <button type="button" class="stab-btn" data-stab="security" onclick="switchSettingsTab('security')" title="API Key" aria-label="API Key">
                 <span id="stabIconSecurity" class="ico-slot"></span>
-                <span data-i18n="tabSecurity">Koneksi</span>
+                <span data-i18n="tabSecurity">API Key</span>
+              </button>
+              <button type="button" class="stab-btn" data-stab="usage" onclick="switchSettingsTab('usage')" title="Kuota" aria-label="Kuota">
+                <span id="stabIconUsage" class="ico-slot"></span>
+                <span data-i18n="tabUsage">Kuota</span>
               </button>
               <button type="button" class="stab-btn" data-stab="account" onclick="switchSettingsTab('account')" title="Akun" aria-label="Akun">
                 <span id="stabIconAccount" class="ico-slot"></span>
@@ -417,10 +429,6 @@
               <button type="button" class="stab-btn" data-stab="data" onclick="switchSettingsTab('data')" title="Data" aria-label="Data">
                 <span id="stabIconData" class="ico-slot"></span>
                 <span data-i18n="tabData">Data</span>
-              </button>
-              <button type="button" class="stab-btn" data-stab="usage" onclick="switchSettingsTab('usage')" title="Batas Penggunaan" aria-label="Batas Penggunaan">
-                <span id="stabIconUsage" class="ico-slot"></span>
-                <span data-i18n="tabUsage">Batas Penggunaan</span>
               </button>
             </div>
 
@@ -542,14 +550,17 @@
                   </div>
                 </div>
               </div>
+            </div>
 
+            <!-- TAB: WORKSPACE (FOLDER & SUARA OFFLINE) -->
+            <div class="settings-tab-panel" id="stab-workspace">
               <!-- Project Folders / Tags Card -->
-              <div class="settings-card" data-mcat="workspace">
+              <div class="settings-card">
                 <div class="card-header">
                   <div class="card-title-group">
                     <div class="card-icon-badge" id="cardFolderIcon"></div>
                     <div>
-                      <h2 class="card-title" data-i18n="folderSectionTitle">Folder / Tag Proyek Sidebar</h2>
+                      <h2 class="card-title" data-i18n="folderSectionTitle">Folder &amp; Label Chat</h2>
                       <p class="card-sub" data-i18n="folderSectionSub">Kelompokkan chat berdasarkan proyek atau mata kuliah. Tersinkron di semua perangkat.</p>
                     </div>
                   </div>
@@ -567,12 +578,12 @@
               </div>
 
               <!-- Offline TTS Voice Pack Manager (Auto-Downloadable Neural Voice Packs for Desktop/Offline) -->
-              <div class="settings-card" id="offlineTtsPackCard" data-mcat="workspace">
+              <div class="settings-card" id="offlineTtsPackCard">
                 <div class="card-header">
                   <div class="card-title-group">
                     <div class="card-icon-badge" id="cardTtsPackIcon"></div>
                     <div>
-                      <h2 class="card-title" data-i18n="ttsPackTitle">Paket Suara TTS Offline</h2>
+                      <h2 class="card-title" data-i18n="ttsPackTitle">Suara Baca Otomatis (Offline)</h2>
                       <p class="card-sub" data-i18n="ttsPackSub">Unduh paket suara bahasa langsung ke penyimpanan lokal browser agar fitur bacakan jawaban berjalan akurat secara offline di Desktop maupun HP.</p>
                     </div>
                   </div>
@@ -582,7 +593,7 @@
               </div>
             </div>
 
-            <!-- TAB 2: OTAK & PRESET AI -->
+            <!-- TAB 2: GAYA AI (MEMORI, PERSONALISASI, INSTRUKSI & TEMPLATE) -->
             <div class="settings-tab-panel" id="stab-ai">
               <!-- Cross-Model User Memory ("Memori Tentang Saya") -->
               <div class="settings-card memory-hero-card" id="userMemoryCard">
@@ -735,14 +746,17 @@
                 </div>
                 <div id="promptTemplatesList" class="chip-manage-list"></div>
               </div>
+            </div>
 
+            <!-- TAB: MODEL AI (TIM MODEL, PENGGABUNG, TES KECEPATAN & STATUS LIMIT) -->
+            <div class="settings-tab-panel" id="stab-models">
               <!-- Multi-AI Workers & Synthesizer (v5.4 Smart Live Auto-Discovery) -->
               <div class="settings-card">
                 <div class="card-header">
                   <div class="card-title-group">
                     <div class="card-icon-badge" id="cardModelsIcon"></div>
                     <div>
-                      <h2 class="card-title" data-i18n="workersLabel">Tim Model AI &amp; Synthesizer</h2>
+                      <h2 class="card-title" data-i18n="workersLabel">Pilihan Model AI &amp; Penggabung</h2>
                       <p class="card-sub" data-i18n="workersHint">Hanya menampilkan model live dari API key aktif. Model otomatis cocok peran &amp; pindah otomatis jika kena limit.</p>
                     </div>
                   </div>
@@ -766,16 +780,16 @@
 
                 <div class="synth-highlight-box">
                   <div class="synth-box-head">
-                    <span class="slot-badge synth-badge">SYNTHESIZER FINAL</span>
+                    <span class="slot-badge synth-badge">MODEL PENGGABUNG UTAMA</span>
                     <span class="card-sub">Model utama penyatu jawaban Council / Debat &amp; default Mode Cepat</span>
                   </div>
                   <div class="field-grid-2">
                     <div class="field">
-                      <label data-i18n="synthProvLabel">Platform Synthesizer</label>
+                      <label data-i18n="synthProvLabel">Platform Penggabung</label>
                       <div id="csSynthProv"></div>
                     </div>
                     <div class="field">
-                      <label data-i18n="synthLabel">Model Synthesizer Final</label>
+                      <label data-i18n="synthLabel">Model Penggabung Utama</label>
                       <div id="csSynthModel"></div>
                       <div id="synthCustomWrap" class="input-modern-wrap" style="display:none;margin-top:6px">
                         <input id="optSynthModel" type="text" placeholder="Ketik Model ID manual..." />
@@ -787,7 +801,7 @@
                 <!-- Temperature Slider (Precision vs Creativity) -->
                 <div class="field">
                   <div class="field-label-row">
-                    <label for="optTemp" data-i18n="tempLabel">Temperature AI (Presisi vs Kreativitas)</label>
+                    <label for="optTemp" data-i18n="tempLabel">Kreativitas Jawaban (Temperature)</label>
                     <span id="tempValBadge" class="hex-chip">0.5</span>
                   </div>
                   <div class="scale-control-box">
@@ -815,32 +829,6 @@
                   <span class="card-sub" data-i18n="reasoningHint">Tersinkron langsung dengan pemilih mode/model di ruang chat.</span>
                 </div>
               </div>
-            </div>
-
-            <!-- TAB 3: KONEKSI & PIN -->
-            <div class="settings-tab-panel" id="stab-security">
-              <div class="settings-card">
-                <div class="card-header">
-                  <div class="card-title-group">
-                    <div class="card-icon-badge" id="cardKeyIcon"></div>
-                    <div>
-                      <h2 class="card-title" data-i18n="apiSectionTitle">Kunci API Provider</h2>
-                      <p class="card-sub" data-i18n="apiKeyHint">Mendukung rotasi multi-key: pisahkan beberapa key dengan koma (key1,key2). Otomatis rotasi saat terkena limit 429.</p>
-                    </div>
-                  </div>
-                  <div class="card-actions-wrap">
-                    <span id="apiKeyLockBadge" class="secret-tag">Terkunci</span>
-                    <button type="button" id="apiKeyLockToggleBtn" class="btn btn-primary" onclick="onApiKeyLockToggleClick()">
-                      <span id="apiKeyLockBtnIcon" class="ico-slot"></span>
-                      <span id="apiKeyLockBtnText" data-i18n="apiKeyUnlockBtn">Buka Kunci</span>
-                    </button>
-                    <button class="btn" onclick="navigateTo('guide')" data-i18n="openGuideShort">Lihat Panduan Setup</button>
-                  </div>
-                </div>
-
-                <div id="apiKeyLockNotice" class="api-lock-notice" style="display:none"></div>
-                <div id="apiKeysManager" class="api-keys-manager"></div>
-              </div>
 
               <!-- Model Health Check Card -->
               <div class="settings-card">
@@ -848,8 +836,8 @@
                   <div class="card-title-group">
                     <div class="card-icon-badge" id="cardHealthIcon"></div>
                     <div>
-                      <h2 class="card-title" data-i18n="healthTitle">Cek Kesehatan &amp; Latensi Model</h2>
-                      <p class="card-sub" data-i18n="healthSub">Uji cepat seluruh model pekerja &amp; synthesizer untuk mendeteksi model gratis yang sedang down atau kena limit.</p>
+                      <h2 class="card-title" data-i18n="healthTitle">Tes Kecepatan &amp; Status Model</h2>
+                      <p class="card-sub" data-i18n="healthSub">Uji cepat seluruh model pekerja &amp; penggabung untuk mendeteksi model gratis yang sedang down atau kena limit.</p>
                     </div>
                   </div>
                   <div class="card-actions-wrap">
@@ -867,13 +855,14 @@
                   <div class="card-sub" data-i18n="healthIdleHint">Klik "Tes Semua Model" untuk memeriksa status aktif &amp; kecepatan respon.</div>
                 </div>
               </div>
+
               <!-- Model Cooldown & Health State (D1) -->
               <div class="settings-card">
                 <div class="card-header">
                   <div class="card-title-group">
                     <div class="card-icon-badge" id="cardCooldownIcon"></div>
                     <div>
-                      <h2 class="card-title" data-i18n="cooldownTitle">Status Cooldown &amp; Pemulihan Model (D1)</h2>
+                      <h2 class="card-title" data-i18n="cooldownTitle">Status Limit &amp; Pemulihan Model</h2>
                       <p class="card-sub" data-i18n="cooldownSub">Model yang terkena limit 429 atau error otomatis diistirahatkan sementara. Reset jika kuota sudah pulih.</p>
                     </div>
                   </div>
@@ -886,8 +875,32 @@
                   <div class="card-sub" data-i18n="cooldownEmpty">Belum ada catatan cooldown model di database.</div>
                 </div>
               </div>
+            </div>
 
+            <!-- TAB: API KEY -->
+            <div class="settings-tab-panel" id="stab-security">
+              <div class="settings-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardKeyIcon"></div>
+                    <div>
+                      <h2 class="card-title" data-i18n="apiSectionTitle">Kunci API Platform AI</h2>
+                      <p class="card-sub" data-i18n="apiKeyHint">Mendukung rotasi multi-key: pisahkan beberapa key dengan koma (key1,key2). Otomatis rotasi saat terkena limit 429.</p>
+                    </div>
+                  </div>
+                  <div class="card-actions-wrap">
+                    <span id="apiKeyLockBadge" class="secret-tag">Terkunci</span>
+                    <button type="button" id="apiKeyLockToggleBtn" class="btn btn-primary" onclick="onApiKeyLockToggleClick()">
+                      <span id="apiKeyLockBtnIcon" class="ico-slot"></span>
+                      <span id="apiKeyLockBtnText" data-i18n="apiKeyUnlockBtn">Buka Kunci</span>
+                    </button>
+                    <button class="btn" onclick="navigateTo('guide')" data-i18n="openGuideShort">Lihat Panduan Setup</button>
+                  </div>
+                </div>
 
+                <div id="apiKeyLockNotice" class="api-lock-notice" style="display:none"></div>
+                <div id="apiKeysManager" class="api-keys-manager"></div>
+              </div>
             </div>
 
             <!-- TAB 4: AKUN & KELOLA PENGGUNA -->
@@ -1346,9 +1359,9 @@
     <button type="button" id="toastCloseBtn" class="toast-close-btn" onclick="hideToast()" aria-label="Tutup notifikasi"></button>
   </div>
 
-  <script defer src="/app.js?v=7.7.5"></script>
-  <script defer src="/js/ui-desktop.js?v=7.7.5"></script>
-  <script defer src="/js/ui-mobile.js?v=7.7.5"></script>
-  <script defer src="/v71-modules.js?v=7.7.5"></script>
+  <script defer src="/app.js?v=7.7.6"></script>
+  <script defer src="/js/ui-desktop.js?v=7.7.6"></script>
+  <script defer src="/js/ui-mobile.js?v=7.7.6"></script>
+  <script defer src="/v71-modules.js?v=7.7.6"></script>
 </body>
 </html>

@@ -886,13 +886,6 @@ body.is-mobile-settings-detail #viewSettings #settingsTabs {
 body.is-mobile-settings-detail[data-mobile-settings-sec="usage"] #viewSettings #settingsSaveBar {
   display: none !important;
 }
-/* Split Appearance vs Workspace cleanly on Mobile without touching Desktop */
-body.is-mobile-settings-detail[data-mobile-settings-sec="appearance"] #stab-appearance .settings-card[data-mcat="workspace"] {
-  display: none !important;
-}
-body.is-mobile-settings-detail[data-mobile-settings-sec="workspace"] #stab-appearance .settings-card[data-mcat="appearance"] {
-  display: none !important;
-}
 
 @keyframes mobileSubSlideIn {
   from { opacity: 0; transform: translateX(12px); }

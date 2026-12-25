@@ -381,59 +381,66 @@ function getMobileSettingsMenuItems() {
           tab: "appearance",
           icon: ICONS.palette,
           title: t("tabAppearance") || "Tampilan",
-          sub: isEn ? "Theme colors, surface style & text scale" : "Tema warna, gaya permukaan & ukuran teks"
+          sub: isEn ? "Theme, surface style & text size" : "Tema, gaya permukaan & ukuran teks"
         },
         {
           id: "account",
           tab: "account",
           icon: ICONS.user,
           title: t("tabAccount") || "Akun",
-          sub: isEn ? "Profile, password, recovery code & passkey" : "Profil, kata sandi, kode pemulihan & keamanan"
+          sub: isEn ? "Profile, password, recovery & passkey" : "Profil, kata sandi, kode pemulihan & keamanan"
         },
         {
           id: "usage",
           tab: "usage",
           icon: ICONS.barChart,
-          title: t("tabUsage") || "Batas Penggunaan",
-          sub: isEn ? "Daily quota, token stats & reset schedule" : "Kuota harian, statistik token & jadwal reset"
+          title: t("tabUsage") || "Kuota",
+          sub: isEn ? "Daily quota, tokens & reset schedule" : "Kuota harian, token & jadwal reset"
         }
       ]
     },
     {
-      group: isEn ? "Intelligence & Workspace" : "Kecerdasan & Workspace",
+      group: isEn ? "AI & Models" : "AI & Model",
       items: [
+        {
+          id: "models",
+          tab: "models",
+          icon: ICONS.cpu,
+          title: t("tabModels") || "Model AI",
+          sub: isEn ? "AI team, synthesizer, speed test & limits" : "Pilihan model, penggabung, tes & status limit"
+        },
         {
           id: "ai",
           tab: "ai",
           icon: ICONS.brain,
-          title: t("tabAi") || "Otak & Preset AI",
-          sub: isEn ? "Memory, personalization, prompts & AI team" : "Memori, personalisasi, preset & tim model AI"
+          title: t("tabAi") || "Gaya AI",
+          sub: isEn ? "Response style, memory, presets & templates" : "Gaya jawaban, memori, instruksi & template"
         },
         {
           id: "workspace",
-          tab: "appearance",
+          tab: "workspace",
           icon: ICONS.layers,
-          title: t("settingsTitle") || "Pengaturan Workspace",
-          sub: isEn ? "Sidebar folders, offline TTS voices & setup guide" : "Folder proyek, suara TTS offline & panduan"
+          title: t("tabWorkspace") || "Workspace",
+          sub: isEn ? "Chat folders & offline read-aloud voices" : "Folder chat & suara baca otomatis offline"
         }
       ]
     },
     {
-      group: isEn ? "Connections & Data" : "Koneksi & Data",
+      group: isEn ? "API Keys & Data" : "API Key & Data",
       items: [
         {
           id: "security",
           tab: "security",
           icon: ICONS.key,
-          title: t("tabSecurity") || "Koneksi",
-          sub: isEn ? "Multi-account API keys, model health & cooldown" : "API key multi-akun, kesehatan & cooldown model"
+          title: t("tabSecurity") || "API Key",
+          sub: isEn ? "Connect & lock your AI platform keys" : "Pasang & kunci API key platform AI"
         },
         {
           id: "data",
           tab: "data",
           icon: ICONS.db,
           title: t("tabData") || "Data",
-          sub: isEn ? "JSON backup, restore & Cloudflare D1 sync" : "Cadangan JSON, restore & sinkronisasi D1"
+          sub: isEn ? "JSON backup, restore & cloud sync" : "Cadangan JSON, restore & sinkronisasi D1"
         }
       ]
     }
@@ -542,13 +549,12 @@ function renderMobileSettingsHub() {
 
 function openMobileSettingsSection(sectionId) {
   if (window.innerWidth > 820) {
-    switchSettingsTab(sectionId === "workspace" ? "appearance" : sectionId);
+    switchSettingsTab(sectionId || "appearance");
     return;
   }
   var nodes = ensureMobileSettingsHubNodes();
   _mobileSettingsSection = sectionId || "appearance";
-  var tabTarget = _mobileSettingsSection === "workspace" ? "appearance" : _mobileSettingsSection;
-  switchSettingsTab(tabTarget);
+  switchSettingsTab(_mobileSettingsSection);
 
   if (nodes.hub) nodes.hub.style.display = "none";
   document.body.classList.remove("is-mobile-settings-hub");
