@@ -46,9 +46,9 @@
       } catch(_) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/base.css?v=7.8.0" />
-  <link rel="stylesheet" href="/css/desktop.css?v=7.8.0" media="(min-width: 821px)" />
-  <link rel="stylesheet" href="/css/mobile.css?v=7.8.0" media="(max-width: 820.98px)" />
+  <link rel="stylesheet" href="/css/base.css?v=7.8.1" />
+  <link rel="stylesheet" href="/css/desktop.css?v=7.8.1" media="(min-width: 821px)" />
+  <link rel="stylesheet" href="/css/mobile.css?v=7.8.1" media="(max-width: 820.98px)" />
 </head>
 <body>
   <div id="appShell" class="app-shell">
@@ -73,7 +73,7 @@
 
         <button type="button" id="openCodeStudioBtn" class="btn btn-code-studio" onclick="navigateTo('code')">
           <span id="codeStudioBtnIcon" class="ico-slot cs-btn-ico"></span>
-          <span class="cs-btn-label">Code Studio</span>
+          <span class="cs-btn-label" data-i18n="csTitle">Code Studio</span>
           <span class="cs-btn-tag">IDE</span>
         </button>
 
@@ -418,7 +418,7 @@
               </button>
               <button type="button" class="stab-btn" data-stab="codestudio" onclick="switchSettingsTab('codestudio')" title="Code Studio" aria-label="Code Studio">
                 <span id="stabIconCodeStudio" class="ico-slot"></span>
-                <span>Code Studio</span>
+                <span data-i18n="csTitle">Code Studio</span>
               </button>
               <button type="button" class="stab-btn" data-stab="workspace" onclick="switchSettingsTab('workspace')" title="Workspace" aria-label="Workspace">
                 <span id="stabIconWorkspace" class="ico-slot"></span>
@@ -1027,16 +1027,16 @@
                   <div class="card-title-group">
                     <div class="card-icon-badge" id="cardCodeStudioIcon"></div>
                     <div>
-                      <h2 class="card-title">Pengaturan Code Studio</h2>
-                      <p class="card-sub">Konfigurasi khusus ruang coding (terpisah dari pengaturan model chat biasa). Secara otomatis memilih model coding terbaik &amp; verifikasi silang anti-bug.</p>
+                      <h2 class="card-title" data-i18n="csSettingsTitle">Pengaturan Code Studio</h2>
+                      <p class="card-sub" data-i18n="csSettingsSub">Konfigurasi khusus ruang coding (terpisah dari pengaturan model chat biasa). Secara otomatis memilih model coding terbaik &amp; verifikasi silang anti-bug.</p>
                     </div>
                   </div>
-                  <button type="button" class="btn btn-primary" onclick="saveCodeStudioConfigFromSettings()">Simpan Code Studio</button>
+                  <button type="button" class="btn btn-primary" onclick="saveCodeStudioConfigFromSettings()" data-i18n="csSaveBtn">Simpan Code Studio</button>
                 </div>
 
                 <div class="field-grid-2">
                   <div class="field">
-                    <label for="csCfgWorkerCount">Jumlah Model Coding Paralel</label>
+                    <label for="csCfgWorkerCount" data-i18n="csWorkerCount">Jumlah Model Coding Paralel</label>
                     <select id="csCfgWorkerCount" class="cs-native-select">
                       <option value="2">2 Model AI (Cepat &amp; Terverifikasi)</option>
                       <option value="3" selected>3 Model AI (Rekomendasi — Optimal)</option>
@@ -1044,18 +1044,18 @@
                     </select>
                   </div>
                   <div class="field">
-                    <label for="csCfgReasoning">Tingkat Penalaran Default</label>
+                    <label for="csCfgReasoning" data-i18n="csDefaultReason">Tingkat Penalaran Default</label>
                     <select id="csCfgReasoning" class="cs-native-select">
-                      <option value="medium">Menengah</option>
-                      <option value="high" selected>Tinggi (Rekomendasi)</option>
-                      <option value="ultra">Ultra (Arsitektur Kompleks)</option>
+                      <option value="medium" data-i18n="reasonMedium">Menengah</option>
+                      <option value="high" selected data-i18n="reasonHigh">Tinggi</option>
+                      <option value="ultra" data-i18n="reasonUltra">Ultra</option>
                     </select>
                   </div>
                 </div>
 
                 <div class="field-grid-2">
                   <div class="field">
-                    <label for="csCfgTemp">Presisi Temperature Coding</label>
+                    <label for="csCfgTemp" data-i18n="csTempLabel">Presisi Temperature Coding</label>
                     <select id="csCfgTemp" class="cs-native-select">
                       <option value="0.1">0.1 — Ultra-Presisi &amp; Deterministik</option>
                       <option value="0.15" selected>0.15 — Standar Coding (Minim Bug)</option>
@@ -1065,21 +1065,21 @@
                   <div class="field" style="justify-content:center">
                     <label class="checkbox-row" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600">
                       <input id="csCfgAutoVerify" type="checkbox" checked />
-                      <span>Verifikasi Silang Otomatis (Peer-Review Anti-Bug)</span>
+                      <span data-i18n="csAutoVerify">Verifikasi Silang Otomatis (Peer-Review Anti-Bug)</span>
                     </label>
-                    <span class="card-sub">Model saling mengaudit bug, celah keamanan &amp; edge-case sebelum menyusun kode final.</span>
+                    <span class="card-sub" data-i18n="csAutoVerifySub">Model saling mengaudit bug, celah keamanan &amp; edge-case sebelum menyusun kode final.</span>
                   </div>
                 </div>
 
                 <div class="field">
-                  <label for="csCfgCustomRules">Aturan Coding Global Proyek (Opsional)</label>
+                  <label for="csCfgCustomRules" data-i18n="csCustomRules">Aturan Coding Global Proyek (Opsional)</label>
                   <div class="input-modern-wrap">
                     <textarea id="csCfgCustomRules" rows="3" placeholder="Contoh: Gunakan TypeScript strict, Kotlin Coroutines + StateFlow, pisahkan UI dan logika bisnis..."></textarea>
                   </div>
                 </div>
 
                 <div class="field">
-                  <label>Daftar Proyek Code Studio</label>
+                  <label data-i18n="csProjListLabel">Daftar Proyek Code Studio</label>
                   <div id="csSettingsProjectsList" class="chip-manage-list"></div>
                 </div>
               </div>
@@ -1520,10 +1520,10 @@
     <button type="button" id="toastCloseBtn" class="toast-close-btn" onclick="hideToast()" aria-label="Tutup notifikasi"></button>
   </div>
 
-  <script defer src="/app.js?v=7.8.0"></script>
-  <script defer src="/js/ui-desktop.js?v=7.8.0"></script>
-  <script defer src="/js/ui-mobile.js?v=7.8.0"></script>
-  <script defer src="/v71-modules.js?v=7.8.0"></script>
-  <script defer src="/js/code-studio.js?v=7.8.0"></script>
+  <script defer src="/app.js?v=7.8.1"></script>
+  <script defer src="/js/ui-desktop.js?v=7.8.1"></script>
+  <script defer src="/js/ui-mobile.js?v=7.8.1"></script>
+  <script defer src="/v71-modules.js?v=7.8.1"></script>
+  <script defer src="/js/code-studio.js?v=7.8.1"></script>
 </body>
 </html>

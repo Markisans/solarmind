@@ -5362,6 +5362,15 @@ html[dir="rtl"] .ai-final-body blockquote {
   border-radius: 999px;
   background: var(--accent);
 }
+body:not(.view-chat) .history-item.active {
+  background: transparent;
+  border-color: transparent;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+body:not(.view-chat) .history-item.active::before {
+  display: none;
+}
 html[dir="rtl"] .history-item.active::before {
   left: auto;
   right: 3px;
@@ -5686,15 +5695,30 @@ html[dir="rtl"] .btn-code-studio .cs-btn-label {
 .cs-files-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 8px;
   padding: 7px 14px;
   border-bottom: 1px solid var(--border);
   background: var(--bg-subtle);
+  flex-shrink: 0;
+  min-width: 0;
+}
+.cs-files-scroll {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
+}
+.cs-files-scroll::-webkit-scrollbar { display: none; }
+.cs-files-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   flex-shrink: 0;
 }
-.cs-files-bar::-webkit-scrollbar { display: none; }
 .cs-files-label {
   display: inline-flex;
   align-items: center;

@@ -1719,7 +1719,7 @@ function updateTopbarTitle() {
     if (memBtn) memBtn.style.display = "none";
     if (moreBtn) moreBtn.classList.remove("show-mobile-more");
   } else if (state.view === "code") {
-    el.textContent = "Code Studio";
+    el.textContent = typeof csT === "function" ? csT("csTitle", "Code Studio") : "Code Studio";
     if (renBtn) renBtn.style.display = "none";
     if (fldBtn) fldBtn.style.display = "none";
     if (memBtn) memBtn.style.display = "none";
@@ -9290,6 +9290,8 @@ function applyLangSelection(lang, syncCloud) {
     renderSetupWizardStep();
   }
   if (syncCloud) syncQuickPreferenceToD1();
+  if (state.view === "code" && typeof renderCodeStudioView === "function") renderCodeStudioView(false);
+  if (state.view === "settings" && typeof renderCodeStudioSettingsUI === "function") renderCodeStudioSettingsUI();
 }
 
 function setLang(lang) {

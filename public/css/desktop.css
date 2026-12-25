@@ -158,6 +158,15 @@ html[data-surface="glass"] .topbar {
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim);
 }
+html[data-surface="glass"] .cs-project-header,
+html[data-surface="glass"] .cs-files-bar {
+  margin: 6px 14px 0;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+}
 html[data-surface="glass"] .settings-footer-bar {
   margin: 0 14px 10px;
   border-radius: 15px;
