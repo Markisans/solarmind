@@ -1058,7 +1058,7 @@ function applyTheme() {
     lb.classList.toggle("active", state.theme === "light");
     db.classList.toggle("active", state.theme === "dark");
   }
-  if (state.themeExplicit) localStorage.setItem("sm2_theme", state.theme);
+  if (state.themeExplicit && state.view !== "settings") localStorage.setItem("sm2_theme", state.theme);
   var mtc = document.getElementById("metaThemeColor");
   if (mtc) {
     var sf = state.surfaceStyle || "solid";
@@ -1084,8 +1084,11 @@ function setThemeMode(mode) {
   state.themeExplicit = true;
   state.theme = mode === "light" ? "light" : "dark";
   applyTheme();
-  syncQuickPreferenceToD1();
-  if (state.view === "settings") setSettingsDirty(true);
+  if (state.view === "settings") {
+    setSettingsDirty(true);
+  } else {
+    syncQuickPreferenceToD1();
+  }
 }
 
 /* ============================================================================
@@ -1616,7 +1619,24 @@ function toggleSidebar(force) {
   }
 }
 
-function navigateTo(view, subTab) {
+function navigateTo(view, subTab, skipDirtyGuard) {
+  if (!skipDirtyGuard && state.view === "settings" && view !== "settings" && state.settingsDirty) {
+    var isEn = state.lang === "en";
+    openConfirmModal(
+      isEn ? "Leave Without Saving?" : "Keluar Tanpa Menyimpan?",
+      isEn
+        ? "You have unsaved settings changes. If you leave now, all changes (including theme & appearance) will be reverted."
+        : "Kamu memiliki perubahan pengaturan yang belum disimpan. Jika tetap keluar, semua perubahan (termasuk tema & tampilan) akan dikembalikan seperti semula.",
+      isEn ? "Leave Anyway" : "Tetap Keluar",
+      function() {
+        if (typeof restoreSettingsSnapshot === "function") restoreSettingsSnapshot();
+        else setSettingsDirty(false);
+        navigateTo(view, subTab, true);
+      },
+      { tone: "warning" }
+    );
+    return;
+  }
   if (view !== "chat" && state.ttsState && state.ttsState.status !== "idle") {
     stopSpeech();
   }
@@ -1625,6 +1645,7 @@ function navigateTo(view, subTab) {
   }
   state.view = view;
   document.body.classList.toggle("view-chat", view === "chat");
+  document.body.classList.toggle("view-code", view === "code");
   if (view === "settings" && subTab) state.settingsTab = subTab;
   closeAllMenus();
   if (window.innerWidth <= 820) toggleSidebar(false);
@@ -1632,9 +1653,12 @@ function navigateTo(view, subTab) {
   document.getElementById("viewChat").classList.toggle("active", view === "chat");
   document.getElementById("viewSettings").classList.toggle("active", view === "settings");
   document.getElementById("viewGuide").classList.toggle("active", view === "guide");
+  var vc = document.getElementById("viewCodeStudio");
+  if (vc) vc.classList.toggle("active", view === "code");
 
   document.getElementById("navSettingsBtn").classList.toggle("active-nav", view === "settings");
   var ngb = document.getElementById("navGuideBtn"); if (ngb) ngb.classList.toggle("active-nav", view === "guide");
+  var ncb = document.getElementById("openCodeStudioBtn"); if (ncb) ncb.classList.toggle("active-nav", view === "code");
 
   document.getElementById("topBackChatBtn").style.display = view === "chat" ? "none" : "inline-flex";
   document.getElementById("topNewChatBtn").style.display = view === "chat" ? "inline-flex" : "none";
@@ -1651,6 +1675,7 @@ function navigateTo(view, subTab) {
   }
   if (view === "guide") renderGuidePage();
   if (view === "chat") renderChat();
+  if (view === "code" && typeof renderCodeStudioView === "function") renderCodeStudioView();
 }
 
 function handleTopBackAction() {
@@ -1689,6 +1714,12 @@ function updateTopbarTitle() {
   var moreBtn = document.getElementById("topMoreBtn");
   if (state.view === "settings") {
     el.textContent = t("settingsNav");
+    if (renBtn) renBtn.style.display = "none";
+    if (fldBtn) fldBtn.style.display = "none";
+    if (memBtn) memBtn.style.display = "none";
+    if (moreBtn) moreBtn.classList.remove("show-mobile-more");
+  } else if (state.view === "code") {
+    el.textContent = "Code Studio";
     if (renBtn) renBtn.style.display = "none";
     if (fldBtn) fldBtn.style.display = "none";
     if (memBtn) memBtn.style.display = "none";
@@ -1764,6 +1795,7 @@ function injectStaticIcons() {
   document.getElementById("closeSidebarBtn").innerHTML = ICONS.panelLeft;
   document.getElementById("menuToggleBtn").innerHTML = ICONS.panelLeft;
   document.getElementById("newChatIcon").innerHTML = ICONS.plus;
+  var csb = document.getElementById("codeStudioBtnIcon"); if (csb) csb.innerHTML = ICONS.code;
   document.getElementById("searchIconSlot").innerHTML = ICONS.search;
   document.getElementById("navSettingsIcon").innerHTML = ICONS.settings;
   var ngi = document.getElementById("navGuideIcon"); if (ngi) ngi.innerHTML = ICONS.book;
@@ -1799,6 +1831,8 @@ function injectStaticIcons() {
   document.getElementById("stabIconAppearance").innerHTML = ICONS.palette;
   document.getElementById("stabIconAi").innerHTML = ICONS.brainSpark;
   var sim = document.getElementById("stabIconModels"); if (sim) sim.innerHTML = ICONS.cpu;
+  var sics = document.getElementById("stabIconCodeStudio"); if (sics) sics.innerHTML = ICONS.code;
+  var ccsi = document.getElementById("cardCodeStudioIcon"); if (ccsi) ccsi.innerHTML = ICONS.code;
   var siw = document.getElementById("stabIconWorkspace"); if (siw) siw.innerHTML = ICONS.layers;
   document.getElementById("stabIconSecurity").innerHTML = ICONS.key;
   var sia = document.getElementById("stabIconAccount"); if (sia) sia.innerHTML = ICONS.user;
@@ -2763,24 +2797,57 @@ function getDomainFromUrl(rawUrl) {
   }
 }
 
+function toggleTurnSources(btn) {
+  if (!btn) return;
+  var wrap = btn.closest(".turn-sources-wrap");
+  if (!wrap) return;
+  var expanded = wrap.classList.toggle("is-expanded");
+  btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+}
+
 function renderTurnSourcesHtml(sources) {
   if (!Array.isArray(sources) || sources.length === 0) return "";
-  var html = '<div class="turn-sources-bar"><span class="sources-label">' + ICONS.globe + '<span>' + escapeHtml(t("webSourcesLabel")) + '</span></span>';
-  for (var i = 0; i < sources.length; i++) {
-    var s = sources[i];
-    if (!s || !s.url) continue;
+  var valid = [];
+  for (var v = 0; v < sources.length; v++) {
+    if (sources[v] && sources[v].url) valid.push(sources[v]);
+  }
+  if (valid.length === 0) return "";
+
+  var favStackHtml = "";
+  var pillsHtml = "";
+  for (var i = 0; i < valid.length; i++) {
+    var s = valid[i];
     var dom = getDomainFromUrl(s.url);
     var favUrl = dom ? ("https://www.google.com/s2/favicons?domain=" + encodeURIComponent(dom) + "&sz=32") : "";
     var favHtml = favUrl
       ? ('<img class="source-favicon" src="' + favUrl + '" alt="" loading="lazy" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'inline-flex\';" /><span class="source-favicon-fallback" style="display:none">' + ICONS.globe + '</span>')
       : ('<span class="source-favicon-fallback">' + ICONS.globe + '</span>');
-    html += '<a class="source-pill" href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener noreferrer" title="' + escapeHtml(s.url) + '">'
+
+    if (i < 5) {
+      favStackHtml += '<span class="sources-fav-dot" title="' + escapeHtml(dom || s.title || s.url) + '">' + favHtml + '</span>';
+    }
+    pillsHtml += '<a class="source-pill" href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener noreferrer" title="' + escapeHtml(s.url) + '">'
       + favHtml
       + '<span>' + escapeHtml(s.title || dom || s.url) + '</span>'
       + '</a>';
   }
-  html += '</div>';
-  return html;
+
+  var chevPair = '<svg class="ico ico-sm sources-chev-pair" viewBox="0 0 24 24" aria-hidden="true"><polyline points="7 10 12 5 17 10"/><polyline points="7 14 12 19 17 14"/></svg>';
+  var countTxt = valid.length + " " + (state.lang === "en" ? (valid.length === 1 ? "source" : "sources") : "sumber");
+
+  return (
+    '<div class="turn-sources-wrap">'
+    + '<button type="button" class="turn-sources-toggle" onclick="toggleTurnSources(this)" aria-expanded="false" aria-label="' + escapeHtml(t("webSourcesLabel")) + '">'
+    +   '<span class="sources-fav-stack" aria-hidden="true">' + favStackHtml + '</span>'
+    +   '<span class="sources-toggle-meta">' + escapeHtml(countTxt) + '</span>'
+    +   '<span class="sources-toggle-chev" aria-hidden="true">' + chevPair + '</span>'
+    + '</button>'
+    + '<div class="turn-sources-bar">'
+    +   '<span class="sources-label">' + ICONS.globe + '<span>' + escapeHtml(t("webSourcesLabel")) + '</span></span>'
+    +   pillsHtml
+    + '</div>'
+    + '</div>'
+  );
 }
 
 /* setupSplitResizer() moved to /js/ui-desktop.js */
@@ -4784,7 +4851,12 @@ async function sendPrompt() {
   }
 
   var wantsImages = typeof promptWantsWebImages === "function" && promptWantsWebImages(prompt);
-  var wantsWeb = Boolean(state.webSearchEnabled || wantsImages || (typeof promptWantsWebSearch === "function" && promptWantsWebSearch(prompt)));
+  var wantsWeb = Boolean(
+    wantsImages
+    || (typeof shouldRunWebSearchForPrompt === "function"
+        ? shouldRunWebSearchForPrompt(prompt, state.webSearchEnabled, filesSnapshot.length > 0)
+        : (state.webSearchEnabled || (typeof promptWantsWebSearch === "function" && promptWantsWebSearch(prompt))))
+  );
   var webSearchBlocks = [];
   var webSources = [];
   var webImages = [];
@@ -5947,6 +6019,7 @@ function populateSettingsPage(skipSnapshot) {
   loadAdminUsersList();
   if (typeof renderAndroidPasskeySettingsUI === "function") renderAndroidPasskeySettingsUI();
   if (typeof renderOfflineTtsPacksUI === "function") renderOfflineTtsPacksUI();
+  if (typeof renderCodeStudioSettingsUI === "function") renderCodeStudioSettingsUI();
   syncReasoningUI();
 
   var hasOldLocal = state.serverStatus.dbConfigured && loadLocalChats().length > 0;

@@ -4660,9 +4660,10 @@ async function runGeminiWebGrounding(query, lang, geminiKeys, healthMap) {
     return ca - cb;
   });
 
+  const todayIso = new Date().toISOString().slice(0, 10);
   const sysPrompt = lang === "en"
-    ? "Search the web and provide a concise, factual, up-to-date briefing with concrete dates, numbers, and key details to answer this query."
-    : "Cari informasi terbaru di web dan berikan ringkasan faktual yang padat lengkap dengan tanggal, angka, dan detail kunci untuk menjawab pertanyaan ini.";
+    ? ("Today's date is " + todayIso + ". Use Google Search to retrieve ONLY verified, up-to-date, high-precision facts that directly answer the user's exact query. Include exact dates, numbers, versions, or official details. Ignore tangential or unrelated results.")
+    : ("Tanggal hari ini adalah " + todayIso + ". Gunakan Google Search untuk mengambil HANYA informasi aktual, terverifikasi, dan presisi yang langsung menjawab pertanyaan pengguna secara tepat. Sertakan tanggal, angka, versi, atau detail resmi yang relevan, dan abaikan info di luar topik.");
 
   for (const model of models) {
     for (let kIdx = 0; kIdx < geminiKeys.length; kIdx++) {

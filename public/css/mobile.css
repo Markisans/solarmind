@@ -1130,6 +1130,51 @@ html[dir="rtl"] .msh-row {
   text-align: right;
 }
 
+/* Code Studio Mobile Ergonomics */
+.cs-project-header {
+  padding: 8px 10px;
+  gap: 6px;
+}
+.cs-stack-badge {
+  display: none;
+}
+.cs-controls-strip {
+  gap: 6px;
+}
+.cs-mode-seg,
+.cs-reason-seg {
+  width: 100%;
+  display: grid;
+}
+.cs-mode-seg {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cs-reason-seg {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.cs-mode-seg button,
+.cs-reason-seg button {
+  min-height: 34px;
+  padding: 4px 6px;
+  font-size: 11.5px;
+}
+.cs-engine-hint {
+  font-size: 10.5px;
+}
+
+/* Mobile Collapsible Web Source Badges (Favicons First + Up/Down Toggle) */
+.turn-sources-toggle {
+  display: inline-flex !important;
+  min-height: 36px;
+}
+.turn-sources-wrap .turn-sources-bar {
+  display: none !important;
+}
+.turn-sources-wrap.is-expanded .turn-sources-bar {
+  display: flex !important;
+  animation: popDropDown 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Theme Surface Parity for Mobile Settings Hub (Glass, OLED, Aurora, Studio) */
 html[data-surface="glass"] .msh-profile-card,
 html[data-surface="glass"] .msh-list {

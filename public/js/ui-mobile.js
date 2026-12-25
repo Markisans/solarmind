@@ -410,6 +410,13 @@ function getMobileSettingsMenuItems() {
           sub: isEn ? "AI team, synthesizer, speed test & limits" : "Pilihan model, penggabung, tes & status limit"
         },
         {
+          id: "codestudio",
+          tab: "codestudio",
+          icon: ICONS.code,
+          title: "Code Studio",
+          sub: isEn ? "Dedicated coding models, verify pass & projects" : "Model coding paralel, verifikasi anti-bug & proyek"
+        },
+        {
           id: "ai",
           tab: "ai",
           icon: ICONS.brain,

@@ -1,4 +1,4 @@
-const CACHE_NAME = "solarmind-shell-v7.7.6";
+const CACHE_NAME = "solarmind-shell-v7.8.0";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -8,6 +8,7 @@ const SHELL_ASSETS = [
   "/app.js",
   "/js/ui-desktop.js",
   "/js/ui-mobile.js",
+  "/js/code-studio.js",
   "/v71-modules.js",
   "/tts-worker.js",
   "/manifest.json",

@@ -46,9 +46,9 @@
       } catch(_) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/base.css?v=7.7.6" />
-  <link rel="stylesheet" href="/css/desktop.css?v=7.7.6" media="(min-width: 821px)" />
-  <link rel="stylesheet" href="/css/mobile.css?v=7.7.6" media="(max-width: 820.98px)" />
+  <link rel="stylesheet" href="/css/base.css?v=7.8.0" />
+  <link rel="stylesheet" href="/css/desktop.css?v=7.8.0" media="(min-width: 821px)" />
+  <link rel="stylesheet" href="/css/mobile.css?v=7.8.0" media="(max-width: 820.98px)" />
 </head>
 <body>
   <div id="appShell" class="app-shell">
@@ -69,6 +69,12 @@
         <button class="btn btn-primary btn-new-chat" onclick="createNewChat()">
           <span id="newChatIcon" class="ico-slot"></span>
           <span data-i18n="newChat">Percakapan Baru</span>
+        </button>
+
+        <button type="button" id="openCodeStudioBtn" class="btn btn-code-studio" onclick="navigateTo('code')">
+          <span id="codeStudioBtnIcon" class="ico-slot cs-btn-ico"></span>
+          <span class="cs-btn-label">Code Studio</span>
+          <span class="cs-btn-tag">IDE</span>
         </button>
 
         <div class="search-wrap">
@@ -409,6 +415,10 @@
               <button type="button" class="stab-btn" data-stab="models" onclick="switchSettingsTab('models')" title="Model AI" aria-label="Model AI">
                 <span id="stabIconModels" class="ico-slot"></span>
                 <span data-i18n="tabModels">Model AI</span>
+              </button>
+              <button type="button" class="stab-btn" data-stab="codestudio" onclick="switchSettingsTab('codestudio')" title="Code Studio" aria-label="Code Studio">
+                <span id="stabIconCodeStudio" class="ico-slot"></span>
+                <span>Code Studio</span>
               </button>
               <button type="button" class="stab-btn" data-stab="workspace" onclick="switchSettingsTab('workspace')" title="Workspace" aria-label="Workspace">
                 <span id="stabIconWorkspace" class="ico-slot"></span>
@@ -1010,6 +1020,71 @@
               </div>
             </div>
 
+            <!-- TAB: CODE STUDIO (INDEPENDENT CODING ENGINE SETTINGS) -->
+            <div class="settings-tab-panel" id="stab-codestudio">
+              <div class="settings-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <div class="card-icon-badge" id="cardCodeStudioIcon"></div>
+                    <div>
+                      <h2 class="card-title">Pengaturan Code Studio</h2>
+                      <p class="card-sub">Konfigurasi khusus ruang coding (terpisah dari pengaturan model chat biasa). Secara otomatis memilih model coding terbaik &amp; verifikasi silang anti-bug.</p>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-primary" onclick="saveCodeStudioConfigFromSettings()">Simpan Code Studio</button>
+                </div>
+
+                <div class="field-grid-2">
+                  <div class="field">
+                    <label for="csCfgWorkerCount">Jumlah Model Coding Paralel</label>
+                    <select id="csCfgWorkerCount" class="cs-native-select">
+                      <option value="2">2 Model AI (Cepat &amp; Terverifikasi)</option>
+                      <option value="3" selected>3 Model AI (Rekomendasi — Optimal)</option>
+                      <option value="4">4 Model AI (Deep Engineering)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="csCfgReasoning">Tingkat Penalaran Default</label>
+                    <select id="csCfgReasoning" class="cs-native-select">
+                      <option value="medium">Menengah</option>
+                      <option value="high" selected>Tinggi (Rekomendasi)</option>
+                      <option value="ultra">Ultra (Arsitektur Kompleks)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-grid-2">
+                  <div class="field">
+                    <label for="csCfgTemp">Presisi Temperature Coding</label>
+                    <select id="csCfgTemp" class="cs-native-select">
+                      <option value="0.1">0.1 — Ultra-Presisi &amp; Deterministik</option>
+                      <option value="0.15" selected>0.15 — Standar Coding (Minim Bug)</option>
+                      <option value="0.25">0.25 — Seimbang &amp; Fleksibel</option>
+                    </select>
+                  </div>
+                  <div class="field" style="justify-content:center">
+                    <label class="checkbox-row" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600">
+                      <input id="csCfgAutoVerify" type="checkbox" checked />
+                      <span>Verifikasi Silang Otomatis (Peer-Review Anti-Bug)</span>
+                    </label>
+                    <span class="card-sub">Model saling mengaudit bug, celah keamanan &amp; edge-case sebelum menyusun kode final.</span>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="csCfgCustomRules">Aturan Coding Global Proyek (Opsional)</label>
+                  <div class="input-modern-wrap">
+                    <textarea id="csCfgCustomRules" rows="3" placeholder="Contoh: Gunakan TypeScript strict, Kotlin Coroutines + StateFlow, pisahkan UI dan logika bisnis..."></textarea>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Daftar Proyek Code Studio</label>
+                  <div id="csSettingsProjectsList" class="chip-manage-list"></div>
+                </div>
+              </div>
+            </div>
+
             <!-- TAB 6: BATAS PENGGUNAAN -->
             <div class="settings-tab-panel" id="stab-usage">
               <div class="settings-card">
@@ -1063,6 +1138,65 @@
             <div id="guideContent" class="settings-card"></div>
           </div>
         </div>
+      </section>
+
+      <!-- VIEW 4: DEDICATED MULTI-PROJECT CODE STUDIO -->
+      <section id="viewCodeStudio" class="view-pane">
+        <div class="cs-project-header">
+          <div id="csProjectsBar" class="cs-projects-bar" aria-label="Daftar proyek code"></div>
+          <div id="csActiveProjectMeta" class="cs-active-meta"></div>
+        </div>
+
+        <div id="csFilesBar" class="cs-files-bar" style="display:none"></div>
+
+        <main id="csScroll" class="chat-scroll cs-scroll">
+          <div id="csThread" class="chat-thread cs-thread"></div>
+        </main>
+
+        <footer class="composer-wrap cs-composer-wrap">
+          <div class="composer-inner">
+            <div class="composer-box cs-composer-box">
+              <div id="csAttachStrip" class="attach-strip" style="display:none"></div>
+
+              <div class="cs-controls-strip">
+                <div class="segmented cs-mode-seg" role="group" aria-label="Mode Coding">
+                  <button type="button" id="csMode_planning" onclick="setCodeStudioMode('planning')">Planning</button>
+                  <button type="button" id="csMode_execute" class="active" onclick="setCodeStudioMode('execute')">Eksekusi</button>
+                  <button type="button" id="csMode_debug" onclick="setCodeStudioMode('debug')">Debugging</button>
+                </div>
+
+                <div class="segmented cs-reason-seg" role="group" aria-label="Tingkat Penalaran Coding">
+                  <button type="button" id="csReason_low" onclick="setCodeStudioReasoning('low')">Rendah</button>
+                  <button type="button" id="csReason_medium" onclick="setCodeStudioReasoning('medium')">Menengah</button>
+                  <button type="button" id="csReason_high" class="active" onclick="setCodeStudioReasoning('high')">Tinggi</button>
+                  <button type="button" id="csReason_ultra" onclick="setCodeStudioReasoning('ultra')">Ultra</button>
+                </div>
+              </div>
+
+              <div class="composer-input-wrap">
+                <textarea
+                  id="csPromptInput"
+                  rows="2"
+                  placeholder="Jelaskan kode/aplikasi yang ingin dibangun secara lengkap..."
+                  oninput="this.style.height='auto';this.style.height=Math.min(180,this.scrollHeight)+'px'"
+                  onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendCodeStudioPrompt();}"
+                ></textarea>
+              </div>
+
+              <div class="composer-bar">
+                <div class="composer-bar-left">
+                  <button type="button" id="csAttachBtn" class="btn btn-ghost btn-icon-sm composer-tool-btn" onclick="document.getElementById('csAttachInput').click()" title="Lampirkan file kode atau screenshot error" aria-label="Lampirkan file kode atau screenshot"></button>
+                  <input id="csAttachInput" type="file" multiple accept="image/*,.html,.htm,.css,.js,.jsx,.ts,.tsx,.py,.kt,.java,.dart,.swift,.go,.rs,.php,.sql,.json,.xml,.yaml,.yml,.md,.txt" style="display:none" onchange="handleCodeStudioAttach(event)" />
+                  <span class="cs-engine-hint">Auto Multi-AI Coding &bull; Verified &bull; Minim Bug</span>
+                </div>
+                <div class="composer-bar-right">
+                  <button type="button" id="csStopBtn" class="btn btn-danger send-btn-round" style="display:none" onclick="stopCodeStudioGeneration()" aria-label="Hentikan" title="Hentikan"></button>
+                  <button type="button" id="csSendBtn" class="btn btn-primary send-btn-round" onclick="sendCodeStudioPrompt()" aria-label="Kirim ke Code Studio" title="Jalankan Code Studio"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </footer>
       </section>
     </div>
   </div>
@@ -1352,6 +1486,33 @@
     </div>
   </div>
 
+  <!-- CODE STUDIO NEW / EDIT PROJECT MODAL -->
+  <div id="codeProjectModal" class="modal-overlay" onclick="if(event.target===this) closeCodeProjectModal()">
+    <div class="modal-card" style="max-width:460px">
+      <h3 id="codeProjModalTitle" style="margin:0">Proyek Code Baru</h3>
+      <div class="field">
+        <label for="codeProjNameInput">Nama Proyek</label>
+        <div class="input-modern-wrap">
+          <input id="codeProjNameInput" type="text" maxlength="48" placeholder="Misal: Aplikasi Kasir Android, Dashboard SaaS..." onkeydown="if(event.key==='Enter') submitCodeProjectModal()" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="codeProjStackSelect">Target Platform / Stack</label>
+        <select id="codeProjStackSelect" class="cs-native-select"></select>
+      </div>
+      <div class="field">
+        <label for="codeProjNotesInput">Catatan Arsitektur / Kebutuhan (Opsional)</label>
+        <div class="input-modern-wrap">
+          <textarea id="codeProjNotesInput" rows="3" placeholder="Misal: Offline-first SQLite, tema gelap modern, responsif desktop &amp; mobile..."></textarea>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+        <button type="button" class="btn" onclick="closeCodeProjectModal()">Batal</button>
+        <button type="button" id="codeProjSaveBtn" class="btn btn-primary" onclick="submitCodeProjectModal()">Buat Proyek</button>
+      </div>
+    </div>
+  </div>
+
   <!-- INTERACTIVE TOP TOAST (NON-BLOCKING + UNDO + DISMISS) -->
   <div id="toast" class="toast" role="status" onclick="event.stopPropagation()">
     <span id="toastText" class="toast-text"></span>
@@ -1359,9 +1520,10 @@
     <button type="button" id="toastCloseBtn" class="toast-close-btn" onclick="hideToast()" aria-label="Tutup notifikasi"></button>
   </div>
 
-  <script defer src="/app.js?v=7.7.6"></script>
-  <script defer src="/js/ui-desktop.js?v=7.7.6"></script>
-  <script defer src="/js/ui-mobile.js?v=7.7.6"></script>
-  <script defer src="/v71-modules.js?v=7.7.6"></script>
+  <script defer src="/app.js?v=7.8.0"></script>
+  <script defer src="/js/ui-desktop.js?v=7.8.0"></script>
+  <script defer src="/js/ui-mobile.js?v=7.8.0"></script>
+  <script defer src="/v71-modules.js?v=7.8.0"></script>
+  <script defer src="/js/code-studio.js?v=7.8.0"></script>
 </body>
 </html>

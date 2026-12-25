@@ -299,41 +299,44 @@ function captureSettingsSnapshot() {
   };
 }
 
-function cancelSettingsChanges() {
-  if (_settingsSnapshot) {
-    state.theme = _settingsSnapshot.theme;
-    state.themeExplicit = _settingsSnapshot.themeExplicit;
-    state.themeColors = JSON.parse(JSON.stringify(_settingsSnapshot.themeColors));
-    state.surfaceStyle = _settingsSnapshot.surfaceStyle || "solid";
-    state.glassBlur = Number(_settingsSnapshot.glassBlur) || 16;
-    state.glassMesh = Boolean(_settingsSnapshot.glassMesh);
-    state.reduceTransparency = Boolean(_settingsSnapshot.reduceTransparency);
-    state.uiScale = _settingsSnapshot.uiScale;
-    state.uiDensity = _settingsSnapshot.uiDensity;
-    state.folders = JSON.parse(JSON.stringify(_settingsSnapshot.folders));
-    state.workers = JSON.parse(JSON.stringify(_settingsSnapshot.workers));
-    state.synthProv = _settingsSnapshot.synthProv;
-    state.synthModel = _settingsSnapshot.synthModel;
-    state.temperature = _settingsSnapshot.temperature;
-    state.reasoningEffort = _settingsSnapshot.reasoningEffort;
-    state.systemPrompt = _settingsSnapshot.systemPrompt;
-    state.personalization = JSON.parse(JSON.stringify(_settingsSnapshot.personalization));
-    state.customPresets = JSON.parse(JSON.stringify(_settingsSnapshot.customPresets));
-    state.promptTemplates = JSON.parse(JSON.stringify(_settingsSnapshot.promptTemplates));
-    state.draftKeyAccounts = JSON.parse(JSON.stringify(_settingsSnapshot.apiKeyAccounts));
+function restoreSettingsSnapshot() {
+  if (!_settingsSnapshot) return;
+  state.theme = _settingsSnapshot.theme;
+  state.themeExplicit = _settingsSnapshot.themeExplicit;
+  state.themeColors = JSON.parse(JSON.stringify(_settingsSnapshot.themeColors));
+  state.surfaceStyle = _settingsSnapshot.surfaceStyle || "solid";
+  state.glassBlur = Number(_settingsSnapshot.glassBlur) || 16;
+  state.glassMesh = Boolean(_settingsSnapshot.glassMesh);
+  state.reduceTransparency = Boolean(_settingsSnapshot.reduceTransparency);
+  state.uiScale = _settingsSnapshot.uiScale;
+  state.uiDensity = _settingsSnapshot.uiDensity;
+  state.folders = JSON.parse(JSON.stringify(_settingsSnapshot.folders));
+  state.workers = JSON.parse(JSON.stringify(_settingsSnapshot.workers));
+  state.synthProv = _settingsSnapshot.synthProv;
+  state.synthModel = _settingsSnapshot.synthModel;
+  state.temperature = _settingsSnapshot.temperature;
+  state.reasoningEffort = _settingsSnapshot.reasoningEffort;
+  state.systemPrompt = _settingsSnapshot.systemPrompt;
+  state.personalization = JSON.parse(JSON.stringify(_settingsSnapshot.personalization));
+  state.customPresets = JSON.parse(JSON.stringify(_settingsSnapshot.customPresets));
+  state.promptTemplates = JSON.parse(JSON.stringify(_settingsSnapshot.promptTemplates));
+  state.draftKeyAccounts = JSON.parse(JSON.stringify(_settingsSnapshot.apiKeyAccounts));
 
-    if (typeof applySurfaceStyle === "function") applySurfaceStyle();
-    applyTheme();
-    applyThemeColors();
-    applyUiScaleAndDensity();
-    syncTempUI();
-    syncReasoningUI();
-    renderHistory();
-    renderModeSelector();
-    setSettingsDirty(false);
-    _settingsSnapshot = null;
-  }
-  navigateTo("chat");
+  if (typeof applySurfaceStyle === "function") applySurfaceStyle();
+  applyTheme();
+  applyThemeColors();
+  applyUiScaleAndDensity();
+  syncTempUI();
+  syncReasoningUI();
+  renderHistory();
+  renderModeSelector();
+  setSettingsDirty(false);
+  _settingsSnapshot = null;
+}
+
+function cancelSettingsChanges() {
+  restoreSettingsSnapshot();
+  navigateTo("chat", null, true);
 }
 
 /* ============================================================================
@@ -723,8 +726,34 @@ function confirmDeleteAdminUser(userId, email) {
    7. SMART WEB SEARCH & WEB IMAGE INTENT + GALLERY RENDERER (ITEMS 7 & 20)
    ============================================================================ */
 function promptWantsWebSearch(prompt) {
-  var p = String(prompt || "");
-  return /\b(cari(?:kan)?\s+(?:di\s+)?(?:web|internet|google|online)|berita\s+terbaru|harga\s+terbaru|cuaca\s+hari\s+ini|skor\s+terbaru|update\s+terbaru|info\s+terbaru|search\s+(?:the\s+)?web|look\s+up\s+online|latest\s+news)\b/i.test(p);
+  var p = String(prompt || "").trim();
+  if (!p) return false;
+  return /\b(cari(?:kan)?\s+(?:di\s+)?(?:web|internet|google|online)|berita\s+terbaru|harga\s+(?:terbaru|sekarang|hari\s+ini)|cuaca\s+(?:hari\s+ini|sekarang)|skor\s+(?:terbaru|pertandingan)|update\s+terbaru|info\s+terbaru|kurs\s+(?:hari\s+ini|terbaru)|search\s+(?:the\s+)?web|look\s+up\s+online|latest\s+(?:news|version|release|price)|current\s+(?:price|weather|news|score))\b/i.test(p);
+}
+
+function shouldRunWebSearchForPrompt(prompt, userToggleOn, hasAttachments) {
+  var p = String(prompt || "").trim();
+  if (!p) return false;
+  if (promptWantsWebSearch(p)) return true;
+  if (!userToggleOn) return false;
+
+  // Never waste web search on casual greetings, short acknowledgements, or test pings
+  var cleaned = p.toLowerCase().replace(/[!?.~,]+$/g, "").trim();
+  if (/^(hai+|halo+|hello+|hi+|hey+|yo+|p+|tes+t?|ping|pagi|selamat\s+(?:pagi|siang|sore|malam)|good\s+(?:morning|afternoon|evening)|apa\s+kabar|how\s+are\s+you|makasih|terima\s+kasih|thanks?|thank\s+you|oke+|ok+|siap|mantap|sip|baik|iya+|ya|tidak|nggak|gak|lol|wkwk+|haha+|hehe+)$/i.test(cleaned)) {
+    return false;
+  }
+  // Very short prompts (< 12 chars) without a year/URL/factual keyword do not need web search
+  var hasExternalSignal = /\b(202[4-9]|203\d|terbaru|sekarang|hari\s+ini|minggu\s+ini|bulan\s+ini|tahun\s+ini|latest|current|today|now|recent|berita|news|harga|price|kurs|cuaca|weather|skor|score|jadwal|schedule|rilis|release|versi|version|update|saham|stock|crypto|bitcoin|btc|usd|idr|presiden|ceo|siapa|kapan|berapa|dimana|di\s+mana|resmi|official|dokumentasi|docs|api|link|url|situs|website)\b/i.test(p)
+    || /https?:\/\//i.test(p);
+
+  if (cleaned.length < 12 && !hasExternalSignal) return false;
+
+  // Self-contained coding/translation/rewrite/math prompts with no external-info signal don't need web search
+  var isSelfContainedTask = /^(buatkan|bikin|tulis(?:kan)?|ubah|terjemahkan|translate|ringkas|summarize|perbaiki|fix|debug|refactor|jelaskan\s+kode|hitung|solve|convert|konversi)\b/i.test(cleaned);
+  if (isSelfContainedTask && !hasExternalSignal) return false;
+  if (hasAttachments && !hasExternalSignal && cleaned.length < 120) return false;
+
+  return true;
 }
 
 function promptWantsWebImages(prompt) {

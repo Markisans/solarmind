@@ -5478,6 +5478,65 @@ html[dir="rtl"] .history-item.active::before {
   border-radius: 999px;
   box-shadow: var(--shadow-md);
 }
+.turn-sources-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+}
+.turn-sources-toggle {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 5px 10px 5px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+.turn-sources-toggle:hover {
+  border-color: var(--accent-border);
+  color: var(--text-primary);
+}
+.sources-fav-stack {
+  display: inline-flex;
+  align-items: center;
+}
+.sources-fav-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-left: -5px;
+}
+.sources-fav-dot:first-child { margin-left: 0; }
+.sources-fav-dot .source-favicon { width: 13px; height: 13px; border-radius: 999px; }
+.sources-fav-dot .source-favicon-fallback svg { width: 11px; height: 11px; }
+.sources-toggle-meta { font-size: 11.5px; color: var(--text-secondary); }
+.sources-toggle-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  transition: transform 0.16s ease;
+}
+.turn-sources-wrap.is-expanded .turn-sources-toggle {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.turn-sources-wrap.is-expanded .sources-toggle-meta { color: var(--accent); }
 .usage-more-btn {
   width: 100%;
   min-height: 38px;
@@ -5495,6 +5554,290 @@ html[dir="rtl"] .history-item.active::before {
   background: var(--accent);
   color: var(--accent-ink);
   border-color: var(--accent);
+}
+
+/* ============================================================================
+   v7.8 DEDICATED CODE STUDIO — SIDEBAR BUTTON & MULTI-PROJECT WORKSPACE
+   Distinct style from "+ Percakapan Baru", adapts across all 6 surface themes
+   ============================================================================ */
+.btn-code-studio {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  justify-content: flex-start;
+  gap: 8px;
+  background: var(--secondary-soft);
+  border: 1px dashed var(--accent-border);
+  color: var(--text-primary);
+  font-weight: 650;
+  font-size: 13px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+.btn-code-studio:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+.btn-code-studio.active-nav {
+  background: var(--accent-soft);
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.btn-code-studio .cs-btn-ico {
+  color: var(--secondary);
+}
+.btn-code-studio.active-nav .cs-btn-ico {
+  color: var(--accent);
+}
+.btn-code-studio .cs-btn-label {
+  flex: 1;
+  text-align: left;
+}
+html[dir="rtl"] .btn-code-studio .cs-btn-label {
+  text-align: right;
+}
+.btn-code-studio .cs-btn-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  color: var(--secondary);
+  border: 1px solid var(--border);
+}
+.btn-code-studio.active-nav .cs-btn-tag {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.cs-project-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+  flex-shrink: 0;
+}
+.cs-projects-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
+}
+.cs-projects-bar::-webkit-scrollbar { display: none; }
+.cs-proj-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.cs-proj-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.cs-proj-pill.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.cs-proj-pill.cs-proj-add {
+  border-style: dashed;
+  background: transparent;
+}
+.cs-active-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.cs-stack-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--secondary-soft);
+  color: var(--secondary);
+  white-space: nowrap;
+}
+
+.cs-files-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.cs-files-bar::-webkit-scrollbar { display: none; }
+.cs-files-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.cs-file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+.cs-file-chip button {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+  border-radius: 5px;
+}
+.cs-file-chip button:hover {
+  background: var(--bg-hover);
+  color: var(--accent);
+}
+.cs-preview-btn {
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  font-size: 11.5px !important;
+  border-radius: 8px !important;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.cs-empty-hero {
+  margin: clamp(14px, 4vh, 38px) auto 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.cs-empty-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.cs-empty-hero h2 {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 26px);
+  letter-spacing: -0.025em;
+}
+.cs-empty-hero p {
+  margin: 0;
+  max-width: 580px;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.cs-controls-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cs-mode-seg button.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.cs-engine-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-turn-mode-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.cs-err-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--err-bg);
+  color: var(--err-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.cs-native-select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+}
+.cs-native-select:focus {
+  border-color: var(--accent);
+}
+html[data-surface="glass"] .cs-project-header,
+html[data-surface="glass"] .cs-files-bar {
+  background: var(--glass-bg-surface);
+  border-bottom-color: var(--glass-border);
+}
+html[data-surface="oled"][data-theme="dark"] .cs-project-header,
+html[data-surface="oled"][data-theme="dark"] .cs-files-bar {
+  background: #000000;
+  border-bottom-color: #181c24;
 }
 
 /* Global Reduced-Motion Safety */
